@@ -54,14 +54,33 @@ async function upload(buf, type, key) {
   return j.path;
 }
 
+// Cari URL hasil di berbagai kemungkinan bentuk respons.
+function pickResult(j) {
+  const c = [j?.result?.image_upscaled, j?.result?.url, j?.result?.image, j?.result?.result, j?.result, j?.image_upscaled, j?.url, j?.data?.url, j?.data?.image_upscaled, j?.data];
+  return c.find((v) => typeof v === "string" && /^https?:\/\//i.test(v));
+}
+
 async function enhance(imageUrl) {
-  const r = await fetch(`${HD}?image=${encodeURIComponent(imageUrl)}`, { signal: AbortSignal.timeout(48000) });
-  const j = await r.json().catch(() => null);
-  const out = j?.result?.image_upscaled;
-  if (!r.ok || typeof out !== "string") throw Object.assign(new Error(`hdv4 HTTP ${r.status}`), { code: "HD_FAIL" });
-  const u = new URL(out); // lempar error kalau bukan URL
-  if (u.protocol !== "https:") throw Object.assign(new Error("hasil bukan https"), { code: "HD_FAIL" });
-  return u.href;
+  let last;
+  for (let i = 0; i < 2; i++) { // coba 2x, server HD kadang gagal sesekali
+    try {
+      const r = await fetch(`${HD}?image=${encodeURIComponent(imageUrl)}`, { signal: AbortSignal.timeout(i ? 20000 : 28000) });
+      const txt = await r.text();
+      let j = null; try { j = JSON.parse(txt); } catch {}
+      const out = pickResult(j);
+      if (r.ok && out) {
+        const u = new URL(out);
+        if (u.protocol !== "https:") throw Object.assign(new Error("hasil bukan https"), { code: "HD_FAIL" });
+        return u.href;
+      }
+      console.error(`hdv4 percobaan ${i + 1}: HTTP ${r.status} body=${txt.slice(0, 300)}`);
+      last = Object.assign(new Error(`hdv4 HTTP ${r.status}`), { code: "HD_FAIL" });
+    } catch (e) {
+      if (e?.name === "TimeoutError" || e?.name === "AbortError") throw e;
+      last = e;
+    }
+  }
+  throw last;
 }
 
 export default async function handler(req, res) {
