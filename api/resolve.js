@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   const cookie = [...r.session.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
   const mk = (url, filename, inline) => (url ? seal({ url, cookie, filename, inline: !!inline, referer: r.download.referer }) : null);
   const formats = r.formats.filter((f) => !f.is_archive && f.download_url).slice(0, 40).map((f) => ({
-    id: f.id, label: f.label, kind: f.kind, quality: f.quality, ext: f.ext, preview: f.is_preview, t: seal({ page: r.url, id: f.id, filename: f.filename }, 3600),
+    id: f.id, label: f.label, kind: f.kind, quality: f.quality, ext: f.ext, preview: f.is_preview, t: seal({ page: r.url, id: f.id, filename: (f.filename || "").replace(/^omdown\.site_/i, "hiyokaxd_") }, 3600),
   }));
   res.status(200).json({
     status: r.status, platform: r.platform_name, category: r.platform_category,
