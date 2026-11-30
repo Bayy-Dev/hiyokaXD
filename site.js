@@ -23,7 +23,7 @@ var T=[
 {n:"Upscaler HD",h:"/hd",c:"var(--sky)",p:'<rect x="3" y="4" width="18" height="16" rx="5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 18l5-5 3.5 3.5 2.5-2.5 4 4"/>'},
 {n:"Pembuat QR Code",c:"#ffe28a",p:'<rect x="4" y="4" width="6" height="6" rx="2.5"/><rect x="14" y="4" width="6" height="6" rx="2.5"/><rect x="4" y="14" width="6" height="6" rx="2.5"/><path d="M14 14h2.5M19.5 14v2.5M14 19.5h2.5M19.5 19.5h.5"/>'},
 {n:"Kompres Gambar",c:"var(--paper)",p:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>'},
-{n:"Hapus Background",c:"#cfe3ff",p:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>'},
+{n:"Hapus Background",h:"/removebg",c:"#cfe3ff",p:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>'},
 {n:"Video ke MP3",c:"var(--sky)",p:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'}
 ];
 var faq=document.getElementById("faq")?"#faq":document.getElementById("tanya-jawab")?"#tanya-jawab":"/#faq";
