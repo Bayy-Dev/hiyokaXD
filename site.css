@@ -88,6 +88,9 @@ footer .links{display:flex;gap:1.2rem}
 footer a{color:var(--gold);font-weight:700}
 footer .brand{color:var(--cream)}
 footer small{opacity:.8}
+footer .ft b{display:block;font:700 1.2rem var(--display);letter-spacing:.04em;color:var(--cream)}
+footer .ft span{display:block;margin-top:.25rem;font-size:.82rem;font-weight:600;letter-spacing:.05em;opacity:.85}
+footer .copy{font-size:.82rem}
 /* footer nempel ke bawah layar di halaman pendek (/hd, /download) */
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 main{flex:1 0 auto}
@@ -97,7 +100,7 @@ body.nofoot main{padding-bottom:2.5rem}
 .js .card.rv.in:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink);transition-duration:.15s;transition-delay:0ms}
 @media(prefers-reduced-motion:reduce){.tk{animation:none!important}.hero>div:first-child{transform:none!important}}
 @media(min-width:640px){.grid{gap:1.1rem}.card,#tools .card,#kenapa .card{padding:1.4rem;align-items:stretch;text-align:left;border-radius:24px}#tools .card p{display:block}#kenapa .card p{font-size:.97rem;line-height:1.55}.card h3{font-size:1.25rem}.tag{align-self:flex-start;font-size:.78rem;padding:.2rem .7rem}.hero{padding:3rem 0}.art{width:260px}section{padding:2.5rem 0}.card,.stats div,details{box-shadow:5px 5px 0 var(--ink)}}
-@media(min-width:720px){nav ul{display:flex}nav .btn{margin-left:0;padding:.55rem 1.1rem;font-size:.95rem}.brand{font-size:1.45rem;gap:.6rem}.brand img{width:44px;height:44px}.stats{max-width:620px;margin:0 auto}footer .wrap{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}footer small{flex-basis:100%}}
+@media(min-width:720px){nav ul{display:flex}nav .btn{margin-left:0;padding:.55rem 1.1rem;font-size:.95rem}.brand{font-size:1.45rem;gap:.6rem}.brand img{width:44px;height:44px}.stats{max-width:620px;margin:0 auto}footer .wrap{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}footer small{flex-basis:100%}footer .copy{text-align:right}}
 @media(min-width:960px){.hero{padding:4.5rem 0 3.5rem}section{padding:3rem 0}}
 @media(min-width:1280px){.bgfx .o1{right:3%;width:170px;height:170px}.bgfx .o2{left:2%;width:120px;height:120px}.bgfx .o3{right:4%}.bgfx .o4{left:3%}}
 
