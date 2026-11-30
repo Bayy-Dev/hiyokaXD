@@ -30,6 +30,11 @@
 #opt label{display:flex;flex-direction:column;gap:.25rem;font:700 .85rem var(--display)}
 #opt select,#opt input[type=range]{width:100%}
 #opt select{padding:.5rem .7rem;border:2px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);font:500 .95rem var(--body)}
+#opt .full{grid-column:1/-1}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chips button{flex:1 1 5rem;padding:.5rem .7rem;border:2px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);font:700 .9rem var(--display);cursor:pointer}
+.chips button.on{background:var(--blue);color:#fff}
+#opt small{font:500 .75rem var(--body);opacity:.75}
 #opt .ck{flex-direction:row;align-items:center;gap:.5rem}
 #opt .ck input{width:1.1rem;height:1.1rem;accent-color:var(--blue)}
 #out{max-width:36rem;margin:1.2rem auto 0;display:none;flex-direction:column;gap:.8rem}
@@ -64,10 +69,17 @@
       <p class="lead">Pilih gambar (atau file SVG), kami ubah jadi vektor lalu XML yang bisa diimpor ke Alight Motion. Diproses di browser, tanpa upload.</p>
       <label class="dz" for="f">Pilih gambar atau SVG<small>PNG, JPG, WebP, atau SVG. Paling bagus untuk logo dan gambar sedikit warna.</small><input id="f" type="file" accept="image/*,.svg"></label>
       <div id="opt">
-        <label>Jumlah warna: <span id="vc">8</span><input id="c" type="range" min="2" max="16" value="8"></label>
-        <label>Detail: <span id="vd">3</span><input id="d" type="range" min="1" max="5" value="3"></label>
-        <label>Ukuran kanvas<select id="z"><option value="1080x1080">1080 x 1080</option><option value="1080x1920">1080 x 1920 (9:16)</option><option value="1920x1080">1920 x 1080 (16:9)</option></select></label>
-        <div><label class="ck"><input id="a" type="checkbox">Animasi pop</label><label class="ck"><input id="b" type="checkbox" checked>Buang latar</label></div>
+        <div class="full"><label>Preset</label><div class="chips" id="pr"><button type="button" data-p="logo" class="on">Logo</button><button type="button" data-p="anime">Anime</button><button type="button" data-p="detail">Detail</button></div></div>
+        <label>Jumlah warna: <span id="vc">8</span><input id="c" type="range" min="2" max="48" value="8"></label>
+        <label>Ketelitian kurva: <span id="vd">4</span><input id="d" type="range" min="1" max="6" value="4"></label>
+        <label>Buang noise kecil: <span id="vo">12</span><input id="o" type="range" min="0" max="60" value="12"></label>
+        <label>Haluskan gambar: <span id="vl">0</span><input id="l" type="range" min="0" max="5" value="0"></label>
+        <label class="full">Ukuran kanvas<select id="z"><option value="1080x1080">1080 x 1080</option><option value="1080x1920">1080 x 1920 (9:16)</option><option value="1920x1080">1920 x 1080 (16:9)</option></select></label>
+        <label class="ck"><input id="b" type="checkbox">Buang latar</label>
+        <label class="ck"><input id="m" type="checkbox" checked>Satu layer per warna</label>
+        <label class="ck"><input id="s" type="checkbox" checked>Tutup celah antar warna</label>
+        <label class="ck"><input id="a" type="checkbox">Animasi pop</label>
+        <small class="full">Kalau di Alight Motion masih berat: kecilkan jumlah warna, naikkan "Buang noise", naikkan "Haluskan", atau matikan "Tutup celah". Pantau angka node di bawah.</small>
       </div>
       <p id="msg" role="status"></p>
       <div id="out">
@@ -79,12 +91,12 @@
   </section>
 </main>
 
-<script src="/assets/imagetracer-1.2.6.js"></script>
 <script src="/svg2am.js"></script>
+<script src="/vektor.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},msg=$("msg"),S={img:null,svg:null,name:"vector"},timer=0,urls=[];
-var LV={1:[2,24],2:[1.5,14],3:[1,8],4:[.6,4],5:[.35,2]};
+var SZ=720;
 function parse(s){var d=new DOMParser().parseFromString(s,"image/svg+xml");if(d.getElementsByTagName("parsererror").length)throw new Error("File SVG tidak valid");return d}
 function blobUrl(t,m){var u=URL.createObjectURL(new Blob([t],{type:m}));urls.push(u);return u}
 function run(){
@@ -92,24 +104,26 @@ function run(){
   msg.textContent="Memproses...";
   setTimeout(function(){
     try{
-      var svg=S.svg,bg=null;
+      var z=$("z").value.split("x"),r,svgOut,seam=$("s").checked,base={width:+z[0],height:+z[1],animate:$("a").checked,title:S.name,seam:seam};
       if(S.img){
-        var iw=S.img.naturalWidth,ih=S.img.naturalHeight,k=Math.min(1,700/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*k)),h=Math.max(1,Math.round(ih*k)),cv=document.createElement("canvas");
-        cv.width=w;cv.height=h;var cx=cv.getContext("2d");cx.drawImage(S.img,0,0,w,h);
-        var id=cx.getImageData(0,0,w,h),pal=SVG2AM.palette(id.data,+$("c").value),lv=LV[$("d").value];
-        svg=ImageTracer.imagedataToSVG(id,{pal:pal,numberofcolors:pal.length,colorquantcycles:1,ltres:lv[0],qtres:lv[0],pathomit:lv[1],strokewidth:0,roundcoords:1,viewbox:true});
-        if($("b").checked)bg=SVG2AM.cornerBg(id);
+        var iw=S.img.naturalWidth,ih=S.img.naturalHeight,k=Math.min(1,SZ/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*k)),h=Math.max(1,Math.round(ih*k)),cv=document.createElement("canvas");
+        cv.width=w;cv.height=h;var cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(S.img,0,0,w,h);
+        var id=cx.getImageData(0,0,w,h);
+        var t=VEKTOR.trace({rgba:id.data,w:w,h:h,colors:+$("c").value,acc:+$("d").value,omit:+$("o").value,blur:+$("l").value,rmbg:$("b").checked,merge:$("m").checked});
+        r=SVG2AM.render(t.groups,base,{});svgOut=r.preview;
+      }else{
+        r=SVG2AM.convert(S.svg,Object.assign({parse:parse},base));svgOut=S.svg;
       }
-      var z=$("z").value.split("x"),r=SVG2AM.convert(svg,{parse:parse,width:+z[0],height:+z[1],animate:$("a").checked,title:S.name,bg:bg});
       urls.splice(0).forEach(URL.revokeObjectURL);
       $("pv").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(r.preview);
       $("dx").href=blobUrl(r.xml,"application/xml");$("dx").download=S.name+".xml";
-      $("ds").href=blobUrl(svg,"image/svg+xml");$("ds").download=S.name+".svg";
+      $("ds").href=blobUrl(svgOut,"image/svg+xml");$("ds").download=S.name+".svg";
       var w2=[],W=r.warn;
       if(W.gradient)w2.push("gradien diubah jadi warna solid");
       ["use","text","image","foreignobject"].forEach(function(t){if(W[t])w2.push("elemen "+t+" dilewati")});
-      if(r.shapes>150)w2.push("layer banyak, kurangi jumlah warna atau detail biar Alight Motion tidak berat");
-      $("inf").textContent=r.shapes+" layer warna, "+r.points+" titik, XML "+Math.max(1,Math.round(r.xml.length/1024))+" KB."+(w2.length?" Catatan: "+w2.join("; ")+".":"");
+      if(r.points>8000)w2.push("node banyak ("+r.points+"), Alight Motion bisa berat. Kurangi warna, naikkan Buang noise / Haluskan, atau matikan Tutup celah");
+      else if(r.shapes>150)w2.push("layer banyak, kurangi jumlah warna atau detail biar Alight Motion tidak berat");
+      $("inf").textContent=r.shapes+" layer warna, "+r.points+" node, XML "+Math.max(1,Math.round(r.xml.length/1024))+" KB."+(w2.length?" Catatan: "+w2.join("; ")+".":"");
       $("out").classList.add("on");msg.textContent="";
     }catch(e){$("out").classList.remove("on");msg.textContent=(e&&e.message)||"Gagal memproses. Coba gambar lain."}
   },30)}
@@ -130,9 +144,13 @@ $("f").onchange=function(){
   if(b.classList.contains("go")||!b.getAttribute("download"))return;
   b.classList.add("go");b.textContent="Mengunduh...";
   setTimeout(function(){b.classList.remove("go");b.textContent=t},1600)})});
-$("c").oninput=function(){$("vc").textContent=this.value;later()};
-$("d").oninput=function(){$("vd").textContent=this.value;later()};
-["z","a","b"].forEach(function(i){$(i).onchange=later});
+var sl=[["c","vc"],["d","vd"],["o","vo"],["l","vl"]];
+sl.forEach(function(p){$(p[0]).oninput=function(){$(p[1]).textContent=this.value;[].forEach.call(document.querySelectorAll("#pr button"),function(x){x.classList.remove("on")});later()}});
+[].forEach.call(document.querySelectorAll("#pr button"),function(btn){btn.onclick=function(){
+  var v=VEKTOR.PRESET[btn.getAttribute("data-p")];
+  [].forEach.call(document.querySelectorAll("#pr button"),function(x){x.classList.toggle("on",x===btn)});
+  [v[0],v[1],v[2],v[3]].forEach(function(n,i){$(sl[i][0]).value=n;$(sl[i][1]).textContent=n});SZ=v[4];later()}});
+["z","a","b","m","s"].forEach(function(i){$(i).onchange=later});
 })();
 </script>
 <script src="/assets/lenis-1.3.27.min.js"></script>

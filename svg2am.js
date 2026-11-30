@@ -209,7 +209,7 @@ function dString(cmds, ox, oy) {
 /* opts: {parse(svgText)->doc, width, height, margin, animate, title, bg:{r,g,b}} */
 function convert(svg, o) {
   o = o || {};
-  var W = o.width || 1080, H = o.height || 1080, warn = {}, doc = o.parse(svg);
+  var warn = {}, doc = o.parse(svg);
   var items = collect(doc, warn);
   // gabung elemen berurutan yang warnanya sama (urutan z tetap) -> 1 shape per warna
   var groups = [];
@@ -222,6 +222,12 @@ function convert(svg, o) {
     groups.forEach(function (g, i) { var d = Math.sqrt(Math.pow(g.col.r - o.bg.r, 2) + Math.pow(g.col.g - o.bg.g, 2) + Math.pow(g.col.b - o.bg.b, 2)); if (d < bd) { bd = d; best = i; } });
     if (best >= 0) groups.splice(best, 1);
   }
+  return render(groups, o, warn);
+}
+
+/* groups: [{col:{r,g,b,a}, cmds}] koordinat bebas; di-fit ke kanvas lalu jadi XML AM */
+function render(groups, o, warn) {
+  var W = o.width || 1080, H = o.height || 1080;
   if (!groups.length) throw new Error("Tidak ada bentuk berwarna yang bisa dikonversi");
   // kotak batas semua titik, lalu pas-kan ke kanvas
   var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -237,9 +243,10 @@ function convert(svg, o) {
     shapes.push({ col: g.col, cmds: c, cx: Math.round((a0 + a1)) / 2, cy: Math.round((b0 + b1)) / 2 });
   });
   var n = shapes.length, anim = !!o.animate, last = 0.2 + 0.14 * (n - 1) + 0.55;
-  var total = anim ? Math.max(3000, Math.ceil((last + 1.4) * 10) * 100) : 3000;
+  var base = Math.max(1, Math.min(60, o.secs || 3)) * 1000, fps = o.fps || 30, seam = o.seam !== false;
+  var total = anim ? Math.max(base, Math.ceil((last + 1.4) * 10) * 100) : base;
   var head = function (inner) {
-    return '<scene title="' + (inner ? "" : esc(o.title || "vector")) + '" width="' + W + '" height="' + H + '" exportWidth="' + W + '" exportHeight="' + H + '" bgcolor="#00000000" totalTime="' + total + '" fps="30" modifiedTime="' + (inner ? 0 : Date.now()) +
+    return '<scene title="' + (inner ? "" : esc(o.title || "vector")) + '" width="' + W + '" height="' + H + '" exportWidth="' + W + '" exportHeight="' + H + '" bgcolor="#00000000" totalTime="' + total + '" fps="' + fps + '" modifiedTime="' + (inner ? 0 : Date.now()) +
       '" precompose="dynamicResolution" amver="1028425" ffver="106" am="com.alightcreative.motion/5.0.273.1028425" amplatform="android" retime="' + (inner ? "off" : "freeze") + '" retimeAdaptFPS="false">';
   };
   var out = ["<?xml version='1.0' encoding='UTF-8' ?>", head(false),
@@ -256,9 +263,9 @@ function convert(svg, o) {
       out.push("          <scale>", kf(0, "0.000000,0.000000"), kf(st, "0.000000,0.000000"), kf(st + 0.55, "1.000000,1.000000", 1), "          </scale>",
         "          <opacity>", kf(0, "0.000000"), kf(st, "0.000000"), kf(st + 0.15, "1.000000"), "          </opacity>");
     }
-    out.push("        </transform>", '        <fillColor value="' + argb + '" />',
-      '        <path-stroke direction="centered" join="round" end-size="1.500000">', '          <color value="' + argb + '" />', '          <size value="1.000000" />', "        </path-stroke>",
-      '        <path d="' + dString(sh.cmds, sh.cx, sh.cy) + '" />', "      </shape>");
+    out.push("        </transform>", '        <fillColor value="' + argb + '" />');
+    if (seam) out.push('        <path-stroke direction="centered" join="round" end-size="1.500000">', '          <color value="' + argb + '" />', '          <size value="1.000000" />', "        </path-stroke>");
+    out.push('        <path d="' + dString(sh.cmds, sh.cx, sh.cy) + '" />', "      </shape>");
     prev.push('<path fill="rgb(' + col.r + "," + col.g + "," + col.b + ')" fill-opacity="' + col.a.toFixed(2) + '" d="' + dString(sh.cmds, 0, 0) + '"/>');
   });
   out.push("    </scene>", "  </embedScene>", "</scene>", "");
@@ -305,6 +312,6 @@ function cornerBg(imgd) {
   return ok ? { r: px[0][0], g: px[0][1], b: px[0][2] } : null;
 }
 
-var api = { palette: palette, cornerBg: cornerBg, convert: convert, parsePath: parsePath, parseColor: parseColor };
+var api = { render: render, palette: palette, cornerBg: cornerBg, convert: convert, parsePath: parsePath, parseColor: parseColor };
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.SVG2AM = api;
 })(typeof self !== "undefined" ? self : this);
