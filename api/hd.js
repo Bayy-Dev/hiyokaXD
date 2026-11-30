@@ -31,7 +31,7 @@ const MESSAGES = {
   HD_FAIL: "Server HD gagal memproses gambar ini. Coba gambar lain atau ulangi nanti.",
   TIMEOUT: "Proses terlalu lama. Coba lagi dengan gambar yang lebih kecil.",
 };
-const fail = (res, status, code, trail) => res.status(status).json({ status: "error", code, message: MESSAGES[code] + (trail ? ` [debug: ${trail}]` : "") });
+const fail = (res, status, code) => res.status(status).json({ status: "error", code, message: MESSAGES[code] });
 
 // Cek tipe dari isi file (bukan dari header yang bisa dipalsukan).
 function sniff(b) {
@@ -149,7 +149,7 @@ export default async function handler(req, res) {
     });
   } catch (e) {
     console.error("hd gagal:", e?.code || "", e?.message || e);
-    if (isTimeout(e)) return fail(res, 504, "TIMEOUT", trail.join(" > "));
-    return fail(res, 502, e?.code === "UPLOAD_FAIL" ? "UPLOAD_FAIL" : "HD_FAIL", trail.join(" > "));
+    if (isTimeout(e)) return fail(res, 504, "TIMEOUT");
+    return fail(res, 502, e?.code === "UPLOAD_FAIL" ? "UPLOAD_FAIL" : "HD_FAIL");
   }
 }
