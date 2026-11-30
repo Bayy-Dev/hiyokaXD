@@ -201,21 +201,21 @@
       return post(c.file,"application/octet-stream");
     }
     say("Mengunggah video... 0%",true);
-    return loadBlob().then(function(){
-      var ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"})[c.type]||"mp4";
+    var ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"})[c.type]||"mp4";
+    function attempt(multipart){
+      /* nama baru tiap percobaan supaya tidak bentrok dengan sisa upload sebelumnya */
       var name="tourl/"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+"."+ext;
-      return window.hiyokaBlobUpload(name,c.file,{access:"public",handleUploadUrl:"/api/tourlvid",multipart:true,contentType:c.type,
-        onUploadProgress:function(p){say("Mengunggah video... "+Math.round(p.percentage)+"%",true)}})
-        .catch(function(e){
-          var m=String(e&&e.message||e).replace(/^Vercel Blob:\s*/,"").slice(0,120),end=" Coba lagi, atau pakai video di bawah 4 MB.";
-          if(!/client token|presigned/i.test(m))throw new Error("Upload video besar gagal ("+m+")."+end);
-          /* SDK menyembunyikan jawaban server, jadi tanya ulang endpoint token supaya penyebabnya kelihatan */
-          return fetch("/api/tourlvid",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({type:"blob.generate-presigned-url",payload:{pathname:name,clientPayload:null,multipart:true}})})
-            .then(function(r){return r.text().then(function(t){
-              var d;try{d=JSON.parse(t).message}catch(_){d=t.replace(/\s+/g," ").slice(0,80)}
-              throw new Error("Upload video besar gagal (server token HTTP "+r.status+": "+(d||"tanpa pesan")+")."+end);
-            })},function(){throw new Error("Upload video besar gagal ("+m+")."+end)});
+      return window.hiyokaBlobUpload(name,c.file,{access:"public",handleUploadUrl:"/api/tourlvid",multipart:multipart,contentType:c.type,
+        onUploadProgress:function(p){say("Mengunggah video... "+Math.round(p.percentage)+"%",true)}});
+    }
+    function msg(e){return String(e&&e.message||e).replace(/^Vercel Blob:\s*/,"").slice(0,110)}
+    return loadBlob().then(function(){
+      return attempt(true).catch(function(e1){
+        say("Mencoba cara upload lain...",true);
+        return attempt(false).catch(function(e2){
+          throw new Error("Upload video besar gagal ("+msg(e1)+" | "+msg(e2)+"). Coba lagi, atau pakai video di bawah 4 MB.");
         });
+      });
     }).then(function(b){
       say("Mengirim ke beberapa server, bisa sampai 1 menit...",true);
       return post(JSON.stringify({blob:b.url}),"application/json",65000);

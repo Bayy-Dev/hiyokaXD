@@ -11,7 +11,7 @@ const hits = new Map();
 function limited(ip) {
   const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < 60000);
   list.push(now); hits.set(ip, list);
-  return list.length > 8;
+  return list.length > 40;
 }
 
 export default async function handler(req, res) {
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
           pathname, operations: ["put"], allowedContentTypes: TYPES, maximumSizeInBytes: MAX_VIDEO, validUntil,
           ...(blobToken() ? { token: blobToken() } : {}),
         });
-        return { token, urlOptions: { validUntil, allowedContentTypes: TYPES, maximumSizeInBytes: MAX_VIDEO, ttlDays: 1 } };
+        return { token, urlOptions: { validUntil, allowedContentTypes: TYPES, maximumSizeInBytes: MAX_VIDEO } };
       },
     });
     return res.status(200).json(out);
