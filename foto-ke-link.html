@@ -206,7 +206,16 @@
       var name="tourl/"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+"."+ext;
       return window.hiyokaBlobUpload(name,c.file,{access:"public",handleUploadUrl:"/api/tourlvid",multipart:true,contentType:c.type,
         onUploadProgress:function(p){say("Mengunggah video... "+Math.round(p.percentage)+"%",true)}})
-        .catch(function(e){throw new Error("Upload video besar gagal ("+String(e&&e.message||e).replace(/^Vercel Blob:\s*/,"").slice(0,120)+"). Coba lagi, atau pakai video di bawah 4 MB.")});
+        .catch(function(e){
+          var m=String(e&&e.message||e).replace(/^Vercel Blob:\s*/,"").slice(0,120),end=" Coba lagi, atau pakai video di bawah 4 MB.";
+          if(!/client token/i.test(m))throw new Error("Upload video besar gagal ("+m+")."+end);
+          /* SDK menyembunyikan jawaban server, jadi tanya ulang endpoint token supaya penyebabnya kelihatan */
+          return fetch("/api/tourlvid",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({type:"blob.generate-client-token",payload:{pathname:name,clientPayload:null,multipart:true}})})
+            .then(function(r){return r.text().then(function(t){
+              var d;try{d=JSON.parse(t).message}catch(_){d=t.replace(/\s+/g," ").slice(0,80)}
+              throw new Error("Upload video besar gagal (server token HTTP "+r.status+": "+(d||"tanpa pesan")+")."+end);
+            })},function(){throw new Error("Upload video besar gagal ("+m+")."+end)});
+        });
     }).then(function(b){
       say("Mengirim ke beberapa server, bisa sampai 1 menit...",true);
       return post(JSON.stringify({blob:b.url}),"application/json",65000);
