@@ -117,7 +117,6 @@
   function say(t,b){msg.hidden=!t;msg.textContent=t||"";msg.classList.toggle("busy",!!b)}
   function size(n){return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
   function free(){if(cur&&cur.url)URL.revokeObjectURL(cur.url);cur=null}
-  function reset(){free();file.value="";panel.hidden=true;out.hidden=true;cmp.hidden=false;imgA.removeAttribute("src");imgB.removeAttribute("src");drop.hidden=false;say("")}
 
   function pick(f){
     if(!f||busy)return;
@@ -168,18 +167,26 @@
     if(e.key==="ArrowLeft"){e.preventDefault();setP(v-5)}else if(e.key==="ArrowRight"){e.preventDefault();setP(v+5)}
   });
 
+  // Mengembalikan Promise yang selesai SETELAH gambar hasil termuat, jadi tombol/animasi proses
+  // tetap aktif sampai hasil siap, lalu langsung pindah ke tampilan perbandingan (tanpa kedip).
   function show(j){
-    cmp.hidden=false;cmp.style.setProperty("--r",cur.w+"/"+cur.h);setP(50);
-    imgA.src=cur.url;
-    dl.href=j.download;dl.setAttribute("download",j.filename||"hiyokaxd_hd.jpg");
-    function open(){
-      panel.hidden=true;out.hidden=false;
-      if(window.lenis)window.lenis.scrollTo(out,{offset:-24});else out.scrollIntoView({block:"start",behavior:"smooth"});
-    }
-    imgB.onload=function(){say("");open()};
-    imgB.onerror=function(){cmp.hidden=true;$("tip").textContent="";open();say("Pratinjau hasil gagal dimuat, tapi kamu masih bisa mengunduhnya.")};
-    $("tip").textContent="Geser untuk membandingkan.";
-    imgB.src=j.view;
+    return new Promise(function(done){
+      var settled=false;
+      function fin(fn){if(settled)return;settled=true;clearTimeout(t);fn();done()}
+      cmp.hidden=false;cmp.style.setProperty("--r",cur.w+"/"+cur.h);setP(50);
+      imgA.src=cur.url;
+      dl.href=j.download;dl.setAttribute("download",j.filename||"hiyokaxd_hd.jpg");
+      function open(){
+        panel.hidden=true;out.hidden=false;
+        if(window.lenis)window.lenis.scrollTo(out,{offset:-24});else out.scrollIntoView({block:"start",behavior:"smooth"});
+      }
+      function bad(){cmp.hidden=true;$("tip").textContent="";open();say("Pratinjau hasil gagal dimuat, tapi kamu masih bisa mengunduhnya.")}
+      var t=setTimeout(function(){fin(bad)},25000);
+      imgB.onload=function(){fin(function(){say("");open()})};
+      imgB.onerror=function(){fin(bad)};
+      $("tip").textContent="Geser untuk membandingkan.";
+      imgB.src=j.view;
+    });
   }
 
   function why(e){
@@ -201,7 +208,8 @@
         .then(function(r){clearTimeout(to);return r.json().catch(function(){return null}).then(function(j){return{ok:r.ok,j:j}})},function(e){clearTimeout(to);throw e});
     }).then(function(r){
       if(!r.ok||!r.j||r.j.status!=="ok")throw new Error((r.j&&r.j.message)||"Gagal memproses foto. Coba lagi.");
-      show(r.j);
+      say("Menyelesaikan hasil...",true);
+      return show(r.j);
     }).catch(function(e){say(why(e))}).then(function(){
       busy=false;go.disabled=false;again.disabled=false;go.classList.remove("busy");prev.classList.remove("working");
     });
@@ -209,8 +217,9 @@
 
   file.addEventListener("change",function(){pick(file.files&&file.files[0])});
   go.addEventListener("click",run);
-  again.addEventListener("click",reset);
-  more.addEventListener("click",reset);
+  function choose(){if(busy)return;file.value="";file.click()}
+  again.addEventListener("click",choose);
+  more.addEventListener("click",choose);
   ["dragenter","dragover"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add("over")})});
   ["dragleave","drop"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove("over")})});
   drop.addEventListener("drop",function(e){pick(e.dataTransfer&&e.dataTransfer.files[0])});
