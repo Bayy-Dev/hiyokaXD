@@ -45,7 +45,7 @@ section{padding:2rem 0}
 section>.wrap>h2{font-size:clamp(1.8rem,4vw,2.6rem);font-style:italic;margin-bottom:.5rem}
 .sub{color:#1d2c5e;margin-bottom:1.5rem;max-width:36rem}
 .sub:empty{display:none}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:.7rem}
 .card{position:relative;display:flex;flex-direction:column;gap:.5rem;padding:1.4rem;border:var(--bd);border-radius:24px;background:var(--paper);box-shadow:var(--sh);text-decoration:none;transition:transform .15s,box-shadow .15s}
 .card .ic{width:2.8rem;height:2.8rem;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);flex:none}
 .ic svg{width:1.45rem;height:1.45rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -95,6 +95,32 @@ footer small{opacity:.8}
 @media(min-width:720px){nav ul{display:flex}nav .btn{margin-left:0;padding:.55rem 1.1rem;font-size:.95rem}.brand{font-size:1.45rem;gap:.6rem}.brand img{width:44px;height:44px}.stats{grid-template-columns:repeat(4,1fr)}footer .wrap{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}footer small{flex-basis:100%}}
 @media(min-width:960px){.hero{padding:4.5rem 0 3.5rem}section{padding:3rem 0}}
 @media(min-width:1280px){.bgfx .o1{right:3%;width:170px;height:170px}.bgfx .o2{left:2%;width:120px;height:120px}.bgfx .o3{right:4%}.bgfx .o4{left:3%}}
+
+/* hp: kecilkan skala, kartu seragam */
+.tag{white-space:nowrap}
+#tools .card,#kenapa .card{min-width:0}
+.card h3{overflow-wrap:anywhere}
+@media(max-width:639px){
+html{font-size:87.5%}
+:root{--bd:2px solid var(--ink);--sh:2px 2px 0 var(--ink)}
+body{font-size:1rem}
+.btn{padding:.6rem 1.2rem;font-size:.95rem;box-shadow:3px 3px 0 var(--ink)}
+nav{box-shadow:3px 3px 0 var(--ink);padding:.3rem .4rem}
+.brand img{width:32px;height:32px}
+nav .btn{padding:.4rem .85rem;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
+.hero{padding:1.2rem 0 1.5rem;gap:1rem}
+.hero h1{font-size:clamp(1.7rem,7.5vw,2.2rem)}
+#tools .card,#kenapa .card{padding:.8rem .35rem;gap:.4rem;border-radius:16px}
+.card .ic{width:2.4rem;height:2.4rem}
+.ic svg{width:1.2rem;height:1.2rem}
+.card h3{font-size:.92rem}
+.tag{font-size:.64rem;padding:.1rem .4rem}
+.stats b{font-size:1.9rem}
+.bgfx .o1{width:84px;height:84px;right:-38px}
+.bgfx .o2{width:70px;height:70px}
+.bgfx .o3{width:76px;height:76px}
+.bgfx .o4{width:84px;height:84px}
+}
 
 /* skeleton shimmer */
 :root{--shim:linear-gradient(90deg,#ece5bd 30%,#fffdf6 50%,#ece5bd 70%)}
