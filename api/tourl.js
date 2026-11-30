@@ -1,4 +1,4 @@
-// Foto ke Link. Disamakan dengan command .tourl di bot, tapi hanya 5 host PERMANEN yang jalan di bot:
+// Media To Url (foto dan video pendek). Disamakan dengan command .tourl di bot, tapi hanya 5 host PERMANEN yang jalan di bot:
 // Pone, Qu.ax, Nekohime, Upload.ee, Top4top. Semuanya diunggah paralel, lalu semua link yang berhasil dikembalikan.
 // Tidak butuh API key. Hanya menerima gambar dan video pendek (cek dari isi file) supaya tidak jadi proxy hosting file sembarang.
 // Video: maks 50 MB dan 30 detik. Video >4 MB masuk lewat Vercel Blob (lihat api/tourlvid.js): body berisi JSON {"blob":"<url>"}.

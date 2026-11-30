@@ -24,7 +24,7 @@ var T=[
 {n:"Kompres Gambar",h:"/kompres",c:"var(--paper)",p:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>'},
 {n:"Hapus Background",h:"/removebg",c:"#cfe3ff",p:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>'},
 {n:"Video ke MP3",h:"/video-ke-mp3",c:"var(--sky)",p:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'},
-{n:"Foto ke Link",h:"/foto-ke-link",c:"#ffe28a",p:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'}
+{n:"Media To Url",h:"/foto-ke-link",c:"#ffe28a",p:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'}
 ];
 /* teks berjalan di beranda: otomatis memuat semua tool yang sudah punya link (h) di daftar T.
    Tool baru cukup ditambahkan ke T, namanya langsung muncul di sini dan di menu. */
