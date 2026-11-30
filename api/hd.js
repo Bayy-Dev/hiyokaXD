@@ -86,7 +86,14 @@ function pickResult(j) {
 
 // GET /faa/hdv4?image=<url> — sama seperti hdv4() di bot.
 async function enhance(imageUrl, ms) {
-  const r = await axios.get(HD, { params: { image: imageUrl }, timeout: ms, validateStatus: () => true });
+  const r = await axios.get(HD, {
+    params: { image: imageUrl }, timeout: ms, validateStatus: () => true,
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+      Accept: "application/json, text/plain, */*",
+      "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+    },
+  });
   const out = pickResult(r.data);
   if (r.status >= 200 && r.status < 300 && out) {
     const u = new URL(out);
@@ -94,7 +101,7 @@ async function enhance(imageUrl, ms) {
     return u.href;
   }
   console.error(`hdv4 gagal: HTTP ${r.status} body=${snip(r.data)}`);
-  throw bad("HD_FAIL", `hdv4 HTTP ${r.status}`);
+  throw bad("HD_FAIL", `hdv4 HTTP ${r.status} ${snip(r.data).replace(/\s+/g, " ").slice(0, 50)}`);
 }
 
 export default async function handler(req, res) {
@@ -116,7 +123,7 @@ export default async function handler(req, res) {
   const t0 = Date.now();
   const left = () => BUDGET_MS - (Date.now() - t0);
   const trail = []; // jejak langkah (tanpa key/URL) buat debug sementara
-  const note = (x) => trail.push(String(x).replace(/https?:\/\/\S+/g, "<url>").slice(0, 70));
+  const note = (x) => trail.push(String(x).replace(/https?:\/\/\S+/g, "[url]").replace(/[<>]/g, "").slice(0, 120));
   try {
     const hosts = [["termai", (ms) => uploadTermai(buf, type, key, ms)], ["catbox", (ms) => uploadCatbox(buf, type, ms)]];
     let out, lastErr;
