@@ -4,7 +4,6 @@
 import { handleUploadPresigned } from "@vercel/blob/client";
 import { issueSignedToken } from "@vercel/blob";
 import { blobToken, blobReady } from "../lib/blobtoken.js";
-import { bump } from "../lib/stats.js";
 
 const MAX_VIDEO = 50 * 1024 * 1024;
 const TYPES = ["video/mp4", "video/webm", "video/quicktime"];
@@ -20,7 +19,6 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ status: "error", message: "Metode tidak didukung." });
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (limited(ip)) return res.status(429).json({ status: "error", message: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." });
-  await bump("requests");
   if (!blobReady()) {
     return res.status(503).json({ status: "error", code: "NO_BLOB", message: "Upload video besar belum aktif di server. Pakai video di bawah 4 MB dulu." });
   }

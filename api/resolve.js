@@ -1,6 +1,5 @@
 import { scrape } from "../lib/omdown.js";
 import { seal } from "../lib/token.js";
-import { bump } from "../lib/stats.js";
 
 // Pembatas sederhana per instance (best effort; tanpa penyimpanan bersama).
 const hits = new Map();
@@ -22,7 +21,6 @@ export default async function handler(req, res) {
   res.setHeader("cache-control", "no-store");
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (limited(ip)) return res.status(429).json({ status: "error", message: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." });
-  await bump("requests");
 
   const input = req.method === "POST" ? req.body?.url : req.query?.url;
   const r = await scrape(typeof input === "string" ? input : "");

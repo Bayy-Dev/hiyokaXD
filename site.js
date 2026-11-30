@@ -195,21 +195,10 @@ addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(u
 u();
 })();
 
-/* statistik: hitung pengunjung (sekali per browser) dan isi angka di beranda */
+/* statistik beranda: hitung dari kartu di daftar tools */
 (function(){
-  try{
-    if(!localStorage.getItem("hiyoka_v")){
-      localStorage.setItem("hiyoka_v","1");
-      fetch("/api/stats",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({t:"visit"}),keepalive:true}).catch(function(){});
-    }
-  }catch(e){}
-  var $=function(i){return document.getElementById(i)};
-  if(!$("st-tools"))return;
-  var fmt=function(n){return Number(n).toLocaleString("id-ID")};
-  var cards=document.querySelectorAll("#tools .card");
-  $("st-tools").textContent=cards.length;
-  $("st-active").textContent=document.querySelectorAll("#tools .card .tag.on").length;
-  fetch("/api/stats").then(function(r){return r.json()}).then(function(d){
-    if(d&&d.status==="ok"){$("st-visitors").textContent=fmt(d.visitors);$("st-requests").textContent=fmt(d.requests)}
-  }).catch(function(){});
+  var t=document.getElementById("st-tools"),a=document.getElementById("st-active");
+  if(!t||!a)return;
+  t.textContent=document.querySelectorAll("#tools .card").length;
+  a.textContent=document.querySelectorAll("#tools .card .tag.on").length;
 })();

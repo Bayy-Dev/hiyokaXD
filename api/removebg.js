@@ -3,7 +3,6 @@
 // Tidak butuh API key. Hasil dikembalikan langsung sebagai biner PNG.
 
 // Wajib: PNG hasil bisa lebih dari 4,5 MB, dan tanpa streaming Vercel membatasi body respons function.
-import { bump } from "../lib/stats.js";
 export const config = { supportsResponseStreaming: true };
 
 const PIXELCUT = "https://api2.pixelcut.app/image/matte/v1";
@@ -87,7 +86,6 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return fail(res, 405, "METHOD");
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (limited(ip)) return fail(res, 429, "RATE_LIMITED");
-  await bump("requests");
 
   const buf = await readBody(req);
   if (!buf) return fail(res, 413, "TOO_BIG");

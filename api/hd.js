@@ -1,7 +1,6 @@
 import axios from "axios";
 import FormData from "form-data";
 import { seal } from "../lib/token.js";
-import { bump } from "../lib/stats.js";
 
 // Pembuat foto HD. Alurnya disamakan dengan command .remini/.hd di bot:
 // 1) upload gambar ke host sementara (Termai, cadangan Catbox)  2) GET api-faa /hdv4?image=<url>  3) kembalikan hasilnya.
@@ -110,7 +109,6 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return fail(res, 405, "METHOD");
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (limited(ip)) return fail(res, 429, "RATE_LIMITED");
-  await bump("requests");
 
   const key = process.env.TERMAI_KEY;
   if (!key) { console.error("hd: TERMAI_KEY belum diisi"); return fail(res, 503, "NO_KEY"); }

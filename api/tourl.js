@@ -4,7 +4,6 @@
 // Video: maks 50 MB dan 30 detik. Video >4 MB masuk lewat Vercel Blob (lihat api/tourlvid.js): body berisi JSON {"blob":"<url>"}.
 import { del } from "@vercel/blob";
 import { blobToken } from "../lib/blobtoken.js";
-import { bump } from "../lib/stats.js";
 
 const UA = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36";
 const MAX_BYTES = 4.3 * 1024 * 1024; // batas body Vercel ±4,5 MB
@@ -180,7 +179,6 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return fail(res, 405, "METHOD");
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (limited(ip)) return fail(res, 429, "RATE_LIMITED");
-  await bump("requests");
 
   const t0 = Date.now(), deadline = t0 + BUDGET_MS;
   let buf, blobUrl = null;
