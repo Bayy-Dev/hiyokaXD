@@ -1,12 +1,16 @@
+import axios from "axios";
+import FormData from "form-data";
 import { seal } from "../lib/token.js";
 
-// Pembuat foto HD. Alurnya sama dengan command .hd di bot:
-// 1) upload gambar ke host sementara (Termai)  2) minta api-faa /hdv4 memprosesnya  3) kembalikan hasilnya.
+// Pembuat foto HD. Alurnya disamakan dengan command .remini/.hd di bot:
+// 1) upload gambar ke host sementara (Termai, cadangan Catbox)  2) GET api-faa /hdv4?image=<url>  3) kembalikan hasilnya.
 // Kunci Termai TIDAK ditulis di kode: isi lewat Environment Variable TERMAI_KEY di Vercel.
 
-const UPLOAD = "https://c.termai.cc/api/upload";
+const TERMAI = "https://c.termai.cc/api/upload";
+const CATBOX = "https://catbox.moe/user/api.php";
 const HD = "https://api-faa.my.id/faa/hdv4";
 const MAX_BYTES = 4.3 * 1024 * 1024; // batas body function Vercel ±4,5 MB
+const BUDGET_MS = 57000; // maxDuration function = 60 detik
 
 // Pembatas sederhana per instance (best effort). Proses HD berat, jadi lebih ketat dari resolver.
 const hits = new Map();
@@ -45,56 +49,52 @@ async function readBody(req) {
   return Buffer.concat(parts);
 }
 
-async function upload(buf, type, key) {
+const snip = (d) => (typeof d === "string" ? d : JSON.stringify(d) || "").slice(0, 300);
+const isTimeout = (e) => e?.code === "TIMEOUT" || e?.code === "ECONNABORTED" || e?.code === "ETIMEDOUT" || e?.name === "TimeoutError";
+const bad = (code, msg) => Object.assign(new Error(msg), { code });
+
+// Upload ke Termai: sama seperti uploadTo0x0 di bot.
+async function uploadTermai(buf, type, key, ms) {
   const form = new FormData();
-  form.append("file", new Blob([buf], { type: type.mime }), `image.${type.ext}`);
-  const r = await fetch(`${UPLOAD}?key=${encodeURIComponent(key)}`, { method: "POST", body: form, headers: { accept: "application/json" }, signal: AbortSignal.timeout(20000) });
-  const j = await r.json().catch(() => null);
-  if (!r.ok || !j?.status || typeof j.path !== "string") throw Object.assign(new Error(`upload HTTP ${r.status}`), { code: "UPLOAD_FAIL" });
-  return j.path;
+  form.append("file", buf, { filename: `image.${type.ext}`, contentType: type.mime });
+  const r = await axios.post(`${TERMAI}?key=${encodeURIComponent(key)}`, form, {
+    headers: { ...form.getHeaders(), Accept: "application/json" },
+    timeout: ms, maxBodyLength: Infinity, maxContentLength: Infinity, validateStatus: () => true,
+  });
+  if (r.status >= 200 && r.status < 300 && r.data?.status && typeof r.data.path === "string") return r.data.path;
+  console.error(`termai gagal: HTTP ${r.status} body=${snip(r.data)}`);
+  throw bad("UPLOAD_FAIL", `termai HTTP ${r.status}`);
 }
 
-// Host utama: Catbox (tanpa key). api-faa terbukti bisa baca link dari sini.
-async function uploadCatbox(buf, type) {
+// Cadangan: Catbox (tanpa key).
+async function uploadCatbox(buf, type, ms) {
   const form = new FormData();
   form.append("reqtype", "fileupload");
-  form.append("fileToUpload", new Blob([buf], { type: type.mime }), `image.${type.ext}`);
-  const r = await fetch("https://catbox.moe/user/api.php", { method: "POST", body: form, signal: AbortSignal.timeout(20000) });
-  const t = (await r.text()).trim();
-  if (!r.ok || !/^https:\/\/files\.catbox\.moe\/\S+$/i.test(t)) {
-    console.error(`catbox gagal: HTTP ${r.status} body=${t.slice(0, 200)}`);
-    throw Object.assign(new Error(`catbox HTTP ${r.status}`), { code: "UPLOAD_FAIL" });
-  }
-  return t;
+  form.append("fileToUpload", buf, { filename: `image.${type.ext}`, contentType: type.mime });
+  const r = await axios.post(CATBOX, form, { headers: form.getHeaders(), timeout: ms, maxBodyLength: Infinity, validateStatus: () => true });
+  const t = typeof r.data === "string" ? r.data.trim() : "";
+  if (r.status >= 200 && r.status < 300 && /^https:\/\/files\.catbox\.moe\/\S+$/i.test(t)) return t;
+  console.error(`catbox gagal: HTTP ${r.status} body=${snip(r.data)}`);
+  throw bad("UPLOAD_FAIL", `catbox HTTP ${r.status}`);
 }
 
-// Cari URL hasil di berbagai kemungkinan bentuk respons.
+// Cari URL hasil; bentuk utamanya result.image_upscaled (sama seperti bot).
 function pickResult(j) {
-  const c = [j?.result?.image_upscaled, j?.result?.url, j?.result?.image, j?.result?.result, j?.result, j?.image_upscaled, j?.url, j?.data?.url, j?.data?.image_upscaled, j?.data];
+  const c = [j?.result?.image_upscaled, j?.result?.url, j?.result?.image, j?.result, j?.image_upscaled, j?.url, j?.data?.url, j?.data?.image_upscaled, j?.data];
   return c.find((v) => typeof v === "string" && /^https?:\/\//i.test(v));
 }
 
-async function enhance(imageUrl) {
-  let last;
-  for (let i = 0; i < 2; i++) { // coba 2x, server HD kadang gagal sesekali
-    try {
-      const r = await fetch(`${HD}?image=${encodeURIComponent(imageUrl)}`, { signal: AbortSignal.timeout(i ? 20000 : 28000) });
-      const txt = await r.text();
-      let j = null; try { j = JSON.parse(txt); } catch {}
-      const out = pickResult(j);
-      if (r.ok && out) {
-        const u = new URL(out);
-        if (u.protocol !== "https:") throw Object.assign(new Error("hasil bukan https"), { code: "HD_FAIL" });
-        return u.href;
-      }
-      console.error(`hdv4 percobaan ${i + 1}: HTTP ${r.status} body=${txt.slice(0, 300)}`);
-      last = Object.assign(new Error(`hdv4 HTTP ${r.status}`), { code: "HD_FAIL" });
-    } catch (e) {
-      if (e?.name === "TimeoutError" || e?.name === "AbortError") throw e;
-      last = e;
-    }
+// GET /faa/hdv4?image=<url> — sama seperti hdv4() di bot.
+async function enhance(imageUrl, ms) {
+  const r = await axios.get(HD, { params: { image: imageUrl }, timeout: ms, validateStatus: () => true });
+  const out = pickResult(r.data);
+  if (r.status >= 200 && r.status < 300 && out) {
+    const u = new URL(out);
+    if (u.protocol !== "https:") throw bad("HD_FAIL", "hasil bukan https");
+    return u.href;
   }
-  throw last;
+  console.error(`hdv4 gagal: HTTP ${r.status} body=${snip(r.data)}`);
+  throw bad("HD_FAIL", `hdv4 HTTP ${r.status}`);
 }
 
 export default async function handler(req, res) {
@@ -113,14 +113,21 @@ export default async function handler(req, res) {
   const type = sniff(buf);
   if (!type) return fail(res, 415, "BAD_TYPE");
 
+  const t0 = Date.now();
+  const left = () => BUDGET_MS - (Date.now() - t0);
   try {
-    const hosts = [() => uploadCatbox(buf, type), () => upload(buf, type, key)];
+    const hosts = [(ms) => uploadTermai(buf, type, key, ms), (ms) => uploadCatbox(buf, type, ms)];
     let out, lastErr;
     for (const up of hosts) {
-      try { out = await enhance(await up()); break; }
-      catch (e) { lastErr = e; if (e?.name === "TimeoutError" || e?.name === "AbortError") throw e; }
+      if (left() < 20000) break; // sisa waktu tidak cukup untuk percobaan lain
+      try {
+        const hosted = await up(Math.min(15000, left() - 5000));
+        out = await enhance(hosted, Math.min(45000, left() - 1000));
+        break;
+      } catch (e) { lastErr = e; console.error("hd percobaan gagal:", e?.code || "", e?.message || e); }
     }
-    if (!out) throw lastErr;
+    if (!out) throw lastErr || bad("TIMEOUT", "waktu habis");
+
     const m = /\.(jpe?g|png|webp)(?:$|\?)/i.exec(new URL(out).pathname + "?");
     const name = `hiyokaxd_hd.${m ? m[1].toLowerCase().replace("jpeg", "jpg") : "jpg"}`;
     const tok = (inline) => seal({ url: out, cookie: "", filename: name, inline, referer: "" }, 1800);
@@ -132,8 +139,7 @@ export default async function handler(req, res) {
     });
   } catch (e) {
     console.error("hd gagal:", e?.code || "", e?.message || e);
-    if (e?.name === "TimeoutError" || e?.name === "AbortError") return fail(res, 504, "TIMEOUT");
-    const code = e?.code === "UPLOAD_FAIL" ? "UPLOAD_FAIL" : "HD_FAIL";
-    return fail(res, 502, code);
+    if (isTimeout(e)) return fail(res, 504, "TIMEOUT");
+    return fail(res, 502, e?.code === "UPLOAD_FAIL" ? "UPLOAD_FAIL" : "HD_FAIL");
   }
 }

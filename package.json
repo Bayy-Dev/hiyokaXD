@@ -1,5 +1,9 @@
 {
   "name": "hiyoka",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "axios": "^1.7.9",
+    "form-data": "^4.0.1"
+  }
 }
