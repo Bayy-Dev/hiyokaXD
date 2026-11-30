@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hiyoka | Foto jadi HD</title>
+<meta name="description" content="Ubah foto buram atau pecah jadi lebih tajam dan HD. Pilih foto, tunggu sebentar, lalu unduh hasilnya.">
+<meta name="theme-color" content="#fef9d4">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-round-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-round-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="hiyoka">
+<meta property="og:description" content="Ubah foto buram jadi HD dalam sekali proses.">
+<meta property="og:image" content="/assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.hero>div{width:100%}
+.hero .lead{max-width:34rem;margin-inline:auto}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:.6rem;max-width:36rem;margin:0 auto;padding:1.6rem 1rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);text-align:center;cursor:pointer;transition:background .15s,transform .15s}
+.drop:hover,.drop.over{background:#ffe28a}
+.drop:focus-within{box-shadow:6px 6px 0 var(--blue)}
+.drop[hidden],.panel[hidden],.out[hidden],.note[hidden],.cmp[hidden]{display:none}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.dic{width:3.4rem;height:3.4rem;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--sky);color:var(--ink)}
+.dic svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop b{font:700 1.15rem var(--display)}
+.drop small{opacity:.75;font-size:.88rem;line-height:1.4}
+.panel,.out{max-width:36rem;margin:0 auto;padding:.7rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.prev{position:relative;overflow:hidden;border-radius:20px;background:var(--cream)}
+.prev img{display:block;width:100%;max-height:58vh;object-fit:contain}
+.prev.working::after{content:"";position:absolute;inset:0;background:var(--shim) 0 0/200% 100%;animation:shimmer 1.2s linear infinite;opacity:.6}
+.meta{margin-top:.6rem;font-size:.9rem;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:.8rem}
+.row .btn{flex:1 1 9rem}
+.row .btn:disabled{opacity:.6;cursor:not-allowed}
+.cmp{position:relative;overflow:hidden;border-radius:20px;background:var(--cream);aspect-ratio:var(--r,4/3);max-height:70vh;width:100%;margin-inline:auto;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;--p:50%}
+.cmp:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.cmp .after{clip-path:inset(0 0 0 var(--p))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:var(--ink);pointer-events:none}
+.cmp .knob{position:absolute;top:50%;left:var(--p);width:2.4rem;height:2.4rem;margin:-1.2rem 0 0 -1.2rem;display:grid;place-items:center;border:var(--bd);border-radius:50%;background:var(--gold);color:var(--ink);box-shadow:2px 2px 0 var(--ink);pointer-events:none}
+.knob svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lbl{position:absolute;top:.6rem;padding:.12rem .6rem;border:2px solid var(--ink);border-radius:999px;background:var(--paper);font:700 .75rem var(--display);pointer-events:none}
+.lbl.l{left:.6rem}.lbl.r{right:.6rem;background:var(--gold)}
+.tip{margin-top:.6rem;font-size:.85rem;text-align:center;opacity:.75}
+#msg{margin-top:1rem}
+@media(prefers-reduced-motion:reduce){.prev.working::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><i class="o1" data-p="-.2"></i><i class="o2" data-p=".14"></i><i class="o3" data-p="-.3"></i><i class="o4" data-p=".18"></i></div>
+
+<header><div class="wrap">
+  <nav aria-label="Menu utama">
+    <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+    <ul><li><a href="/#tools">Tools</a></li><li><a href="/download">Downloader</a></li><li><a href="#tanya-jawab">Tanya jawab</a></li></ul>
+    <a class="btn blue" href="#unggah">Pilih foto</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="wrap hero" id="unggah">
+    <div>
+      <h1>Foto buram jadi <em>HD</em> sekali proses.</h1>
+      <p class="lead">Pilih foto, tunggu sebentar, lalu bandingkan hasilnya dengan yang asli. Tanpa daftar akun.</p>
+
+      <label class="drop" id="drop" for="file">
+        <span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 18l5-5 3.5 3.5 2.5-2.5 4 4"/></svg></span>
+        <b>Pilih foto</b>
+        <small>Ketuk di sini, seret foto ke sini, atau tempel dengan Ctrl+V.<br>JPG, PNG, atau WebP.</small>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+
+      <div class="panel" id="panel" hidden>
+        <div class="prev" id="prev"><img id="pic" alt="Foto yang dipilih"></div>
+        <p class="meta" id="meta"></p>
+        <div class="row">
+          <button class="btn" id="go" type="button">Jadikan HD</button>
+          <button class="btn ghost" id="again" type="button">Ganti foto</button>
+        </div>
+      </div>
+
+      <div class="out" id="out" hidden aria-live="polite">
+        <div class="cmp" id="cmp" tabindex="0" role="slider" aria-label="Bandingkan foto asli dan HD" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img id="imgA" alt="Foto asli">
+          <img id="imgB" class="after" alt="Foto hasil HD">
+          <span class="bar"></span>
+          <span class="knob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>
+          <span class="lbl l">Asli</span><span class="lbl r">HD</span>
+        </div>
+        <p class="tip" id="tip">Geser untuk membandingkan.</p>
+        <div class="row">
+          <a class="btn blue" id="dl" href="#">Unduh hasil HD</a>
+          <button class="btn ghost" id="more" type="button">Foto lain</button>
+        </div>
+      </div>
+
+      <span class="note" id="msg" role="status" hidden></span>
+    </div>
+  </section>
+
+  <section class="wrap faq" id="tanya-jawab">
+    <h2>Tanya jawab</h2>
+    <details><summary>Foto saya disimpan?</summary><p>Hiyoka tidak menyimpan foto kamu. Supaya bisa diproses, foto dikirim sementara ke layanan pemroses HD pihak ketiga, jadi hindari mengunggah foto yang sangat pribadi.</p></details>
+    <details><summary>Format dan ukuran apa yang didukung?</summary><p>JPG, PNG, dan WebP. Foto yang terlalu besar otomatis diperkecil di browser sebelum dikirim, karena batas kirimnya sekitar 4 MB.</p></details>
+    <details><summary>Kenapa prosesnya lama atau gagal?</summary><p>Prosesnya dikerjakan server pemroses dan biasanya 10 sampai 40 detik. Kalau gagal, coba lagi sebentar lagi atau pakai foto yang lebih kecil.</p></details>
+    <details><summary>Hasilnya bisa dipakai untuk apa saja?</summary><p>Untuk foto pribadi atau karya kamu sendiri. Pastikan kamu punya hak atas foto yang kamu proses.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+    <div class="links"><a href="/">Beranda</a><a href="/download">Downloader</a><a href="https://github.com/Bayy-Dev" target="_blank" rel="noopener">GitHub</a></div>
+    <p>&copy; 2026 hiyoka. Dibuat untuk pemakaian pribadi.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var drop=$("drop"),file=$("file"),panel=$("panel"),prev=$("prev"),pic=$("pic"),meta=$("meta"),go=$("go"),again=$("again"),
+      msg=$("msg"),out=$("out"),cmp=$("cmp"),imgA=$("imgA"),imgB=$("imgB"),dl=$("dl"),more=$("more");
+  var cur=null,busy=false,drag=false,OK=/^image\/(jpeg|png|webp)$/,EXT={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp"};
+
+  function say(t,b){msg.hidden=!t;msg.textContent=t||"";msg.classList.toggle("busy",!!b)}
+  function size(n){return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+  function free(){if(cur&&cur.url)URL.revokeObjectURL(cur.url);cur=null}
+  function reset(){free();file.value="";panel.hidden=true;out.hidden=true;cmp.hidden=false;imgA.removeAttribute("src");imgB.removeAttribute("src");drop.hidden=false;say("")}
+
+  function pick(f){
+    if(!f||busy)return;
+    var t=f.type||EXT[(f.name.split(".").pop()||"").toLowerCase()]||"";
+    if(!OK.test(t)){say("File harus berupa gambar JPG, PNG, atau WebP.");return}
+    if(f.size>40*1048576){say("Gambar terlalu besar. Maksimal 40 MB.");return}
+    var url=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      free();cur={file:f,url:url,w:im.naturalWidth,h:im.naturalHeight};
+      pic.src=url;meta.textContent=(f.name||"foto")+" \u00B7 "+cur.w+"\u00D7"+cur.h+" \u00B7 "+size(f.size);
+      drop.hidden=true;out.hidden=true;panel.hidden=false;go.disabled=false;say("");
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);say("Gambar tidak bisa dibaca. Coba file lain.")};
+    im.src=url;
+  }
+
+  // Foto besar diperkecil di browser: batas body server ±4,5 MB.
+  function prep(c){
+    if(c.file.size<=3.6*1048576&&Math.max(c.w,c.h)<=4096)return Promise.resolve(c.file);
+    return new Promise(function(ok,no){
+      var im=new Image();
+      im.onload=function(){
+        var s=Math.min(1,3000/Math.max(c.w,c.h)),q=.92,tries=0;
+        (function step(){
+          var cv=document.createElement("canvas");
+          cv.width=Math.max(1,Math.round(c.w*s));cv.height=Math.max(1,Math.round(c.h*s));
+          var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
+          cv.toBlob(function(b){
+            if(!b)return no(new Error("read"));
+            if(b.size<=3.8*1048576)return ok(b);
+            if(tries>=6)return b.size<=4.2*1048576?ok(b):no(new Error("big"));
+            tries++;s*=.85;q=Math.max(.7,q-.05);step();
+          },"image/jpeg",q);
+        })();
+      };
+      im.onerror=function(){no(new Error("read"))};
+      im.src=c.url;
+    });
+  }
+
+  function setP(p){p=Math.max(0,Math.min(100,p));cmp.style.setProperty("--p",p+"%");cmp.setAttribute("aria-valuenow",String(Math.round(p)))}
+  function mv(e){var r=cmp.getBoundingClientRect();setP((e.clientX-r.left)/r.width*100)}
+  cmp.addEventListener("pointerdown",function(e){drag=true;try{cmp.setPointerCapture(e.pointerId)}catch(_){}mv(e)});
+  cmp.addEventListener("pointermove",function(e){if(drag)mv(e)});
+  ["pointerup","pointercancel"].forEach(function(n){cmp.addEventListener(n,function(){drag=false})});
+  cmp.addEventListener("keydown",function(e){
+    var v=+cmp.getAttribute("aria-valuenow");
+    if(e.key==="ArrowLeft"){e.preventDefault();setP(v-5)}else if(e.key==="ArrowRight"){e.preventDefault();setP(v+5)}
+  });
+
+  function show(j){
+    cmp.hidden=false;cmp.style.setProperty("--r",cur.w+"/"+cur.h);setP(50);
+    imgA.src=cur.url;
+    dl.href=j.download;dl.setAttribute("download",j.filename||"hiyokaxd_hd.jpg");
+    function open(){
+      panel.hidden=true;out.hidden=false;
+      if(window.lenis)window.lenis.scrollTo(out,{offset:-24});else out.scrollIntoView({block:"start",behavior:"smooth"});
+    }
+    imgB.onload=function(){say("");open()};
+    imgB.onerror=function(){cmp.hidden=true;$("tip").textContent="";open();say("Pratinjau hasil gagal dimuat, tapi kamu masih bisa mengunduhnya.")};
+    $("tip").textContent="Geser untuk membandingkan.";
+    imgB.src=j.view;
+  }
+
+  function why(e){
+    if(e.name==="AbortError")return "Proses terlalu lama. Coba lagi dengan gambar yang lebih kecil.";
+    if(e.message==="read")return "Gambar tidak bisa disiapkan. Coba file lain.";
+    if(e.message==="big")return "Gambar terlalu besar. Pilih gambar yang lebih kecil.";
+    if(e instanceof TypeError)return "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.";
+    return e.message||"Terjadi kesalahan. Coba lagi.";
+  }
+
+  function run(){
+    if(!cur||busy)return;
+    busy=true;go.disabled=true;again.disabled=true;go.classList.add("busy");prev.classList.add("working");
+    say("Menyiapkan foto...",true);
+    prep(cur).then(function(blob){
+      say("Memproses HD, biasanya 10 sampai 40 detik...",true);
+      var ac=new AbortController(),to=setTimeout(function(){ac.abort()},62000);
+      return fetch("/api/hd",{method:"POST",headers:{"content-type":"application/octet-stream"},body:blob,signal:ac.signal})
+        .then(function(r){clearTimeout(to);return r.json().catch(function(){return null}).then(function(j){return{ok:r.ok,j:j}})},function(e){clearTimeout(to);throw e});
+    }).then(function(r){
+      if(!r.ok||!r.j||r.j.status!=="ok")throw new Error((r.j&&r.j.message)||"Gagal memproses foto. Coba lagi.");
+      show(r.j);
+    }).catch(function(e){say(why(e))}).then(function(){
+      busy=false;go.disabled=false;again.disabled=false;go.classList.remove("busy");prev.classList.remove("working");
+    });
+  }
+
+  file.addEventListener("change",function(){pick(file.files&&file.files[0])});
+  go.addEventListener("click",run);
+  again.addEventListener("click",reset);
+  more.addEventListener("click",reset);
+  ["dragenter","dragover"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove("over")})});
+  drop.addEventListener("drop",function(e){pick(e.dataTransfer&&e.dataTransfer.files[0])});
+  addEventListener("paste",function(e){var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f)pick(f)});
+})();
+</script>
+<script src="/assets/lenis-1.3.27.min.js"></script>
+<script src="/site.js"></script>
+</body>
+</html>
