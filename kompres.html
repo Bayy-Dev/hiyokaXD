@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hiyoka | Kompres gambar</title>
+<meta name="description" content="Kecilkan ukuran foto tanpa terlalu menurunkan kualitas. Diproses langsung di browser, foto tidak diunggah ke server.">
+<meta name="theme-color" content="#fef9d4">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-round-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-round-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="hiyoka">
+<meta property="og:description" content="Kecilkan ukuran foto tanpa terlalu menurunkan kualitas.">
+<meta property="og:image" content="/assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.hero>div{width:100%}
+.hero .lead{max-width:34rem;margin-inline:auto}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:.6rem;max-width:36rem;margin:0 auto;padding:1.6rem 1rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);text-align:center;cursor:pointer;transition:background .15s,transform .15s}
+.drop:hover,.drop.over{background:#ffe28a}
+.drop:focus-within{box-shadow:6px 6px 0 var(--blue)}
+.drop[hidden],.panel[hidden],.note[hidden],.hint[hidden]{display:none}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.dic{width:3.4rem;height:3.4rem;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--sky);color:var(--ink)}
+.dic svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop b{font:700 1.15rem var(--display)}
+.drop small{opacity:.75;font-size:.88rem;line-height:1.4}
+.panel{max-width:36rem;margin:0 auto;padding:.7rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);text-align:left}
+.prev{position:relative;overflow:hidden;border-radius:20px;background:var(--cream)}
+.prev img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.prev.working::after{content:"";position:absolute;inset:0;background:var(--shim) 0 0/200% 100%;animation:shimmer 1.2s linear infinite;opacity:.6;pointer-events:none}
+.meta{margin-top:.6rem;font-size:.85rem;text-align:center;opacity:.75;overflow-wrap:anywhere}
+.stats{margin-top:.5rem;padding:.7rem .8rem;border:2px solid var(--ink);border-radius:18px;background:var(--cream);text-align:center;font-size:.95rem;line-height:1.5}
+.stats b{font:700 1.05rem var(--display)}
+.stats .save{display:inline-block;margin-left:.3rem;padding:.05rem .6rem;border:2px solid var(--ink);border-radius:999px;background:var(--gold);font:700 .8rem var(--display)}
+.hint{margin-top:.5rem;font-size:.85rem;text-align:center;font-weight:700}
+.ctl{display:grid;gap:.9rem;margin-top:.9rem}
+.ctl label,.ctl .lab{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font:700 .9rem var(--display)}
+.ctl output{font:700 .9rem var(--display);padding:.05rem .6rem;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
+.ctl input[type=range]{width:100%;margin-top:.4rem;accent-color:var(--blue)}
+.seg{display:flex;gap:.5rem;margin-top:.4rem}
+.seg button{flex:1;padding:.5rem .6rem;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font:700 .9rem var(--display);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.ctl select{width:100%;margin-top:.4rem;padding:.55rem .8rem;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);font:500 .95rem var(--body)}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:.9rem}
+.row .btn{flex:1 1 9rem}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+#peek{user-select:none;-webkit-user-select:none;touch-action:none}
+#msg{margin-top:1rem}
+@media(prefers-reduced-motion:reduce){.prev.working::after{animation:none}}
+</style>
+</head>
+<body class="nofoot">
+<div class="bgfx" aria-hidden="true"><i class="o1" data-p="-.2"></i><i class="o2" data-p=".14"></i><i class="o3" data-p="-.3"></i><i class="o4" data-p=".18"></i></div>
+
+<header><div class="wrap">
+  <nav aria-label="Menu utama">
+    <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+    <ul><li><a href="/#tools">Tools</a></li><li><a href="/download">Downloader</a></li><li><a href="/#faq">Tanya jawab</a></li></ul>
+    <a class="btn blue" href="#unggah">Pilih foto</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="wrap hero" id="unggah">
+    <div>
+      <h1>Kecilkan ukuran foto, <em>kualitas tetap enak</em>.</h1>
+      <p class="lead">Pilih foto, atur kualitas, lalu unduh hasilnya. Diproses di perangkatmu, foto tidak diunggah ke server.</p>
+
+      <label class="drop" id="drop" for="file">
+        <span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></span>
+        <b>Pilih foto</b>
+        <small>Ketuk di sini, seret foto ke sini, atau tempel dengan Ctrl+V.<br>JPG, PNG, atau WebP. Maksimal 40 MB.</small>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+
+      <div class="panel" id="panel" hidden aria-live="polite">
+        <div class="prev" id="prev"><img id="pic" alt="Pratinjau foto"></div>
+        <p class="meta" id="meta"></p>
+        <div class="stats" id="stats"></div>
+        <p class="hint" id="hint" hidden></p>
+
+        <div class="ctl">
+          <div>
+            <label for="q">Kualitas <output id="qv">75%</output></label>
+            <input id="q" type="range" min="30" max="95" step="1" value="75">
+          </div>
+          <div>
+            <span class="lab" id="flab">Format hasil</span>
+            <div class="seg" role="group" aria-labelledby="flab">
+              <button type="button" id="fj" aria-pressed="true">JPEG</button>
+              <button type="button" id="fw" aria-pressed="false">WebP</button>
+            </div>
+          </div>
+          <div>
+            <label for="mx">Ukuran maksimal</label>
+            <select id="mx">
+              <option value="0">Sama seperti asli</option>
+              <option value="3840">3840 px (4K)</option>
+              <option value="2560">2560 px</option>
+              <option value="1920">1920 px (Full HD)</option>
+              <option value="1280">1280 px</option>
+              <option value="1024">1024 px</option>
+              <option value="640">640 px</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <a class="btn blue" id="dl" href="#" aria-disabled="true">Unduh hasil</a>
+          <button class="btn ghost" id="peek" type="button">Tahan: lihat asli</button>
+          <button class="btn ghost" id="again" type="button">Ganti foto</button>
+        </div>
+      </div>
+
+      <span class="note" id="msg" role="status" hidden></span>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var drop=$("drop"),file=$("file"),panel=$("panel"),prev=$("prev"),pic=$("pic"),meta=$("meta"),stats=$("stats"),hint=$("hint"),
+      q=$("q"),qv=$("qv"),mx=$("mx"),fj=$("fj"),fw=$("fw"),dl=$("dl"),peek=$("peek"),again=$("again"),msg=$("msg");
+  var cur=null,resUrl=null,seq=0,timer=0,fmt="jpeg",OK=/^image\/(jpeg|png|webp)$/,EXT={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp"};
+
+  function say(t){msg.hidden=!t;msg.textContent=t||""}
+  function size(n){return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+  function baseName(n){return (n||"foto").replace(/\.[^.]+$/,"").replace(/[\\\/:*?"<>|]+/g," ").trim().slice(0,80)||"foto"}
+
+  // Deteksi dukungan encode WebP di browser ini (Safari lama tidak bisa).
+  var canWebp=(function(){try{return document.createElement("canvas").toDataURL("image/webp").indexOf("data:image/webp")===0}catch(_){return false}})();
+  if(!canWebp){fw.disabled=true;fw.title="Browser ini belum mendukung WebP"}
+
+  function free(){
+    if(cur&&cur.url)URL.revokeObjectURL(cur.url);cur=null;
+    if(resUrl){URL.revokeObjectURL(resUrl);resUrl=null}
+  }
+
+  function setFmt(f){
+    fmt=f;fj.setAttribute("aria-pressed",String(f==="jpeg"));fw.setAttribute("aria-pressed",String(f==="webp"));
+    later(0);
+  }
+
+  function pick(f){
+    if(!f)return;
+    var t=f.type||EXT[(f.name.split(".").pop()||"").toLowerCase()]||"";
+    if(!OK.test(t)){say("File harus berupa gambar JPG, PNG, atau WebP.");return}
+    if(f.size>40*1048576){say("Gambar terlalu besar. Maksimal 40 MB.");return}
+    var url=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      free();cur={file:f,url:url,img:im,w:im.naturalWidth,h:im.naturalHeight};
+      meta.textContent=(f.name||"foto")+" \u00B7 "+cur.w+"\u00D7"+cur.h+" \u00B7 "+size(f.size);
+      // PNG biasanya paling hemat jadi WebP kalau browser mendukung; foto biasa pakai JPEG.
+      fmt=(t==="image/png"&&canWebp)?"webp":"jpeg";
+      fj.setAttribute("aria-pressed",String(fmt==="jpeg"));fw.setAttribute("aria-pressed",String(fmt==="webp"));
+      pic.src=url;drop.hidden=true;panel.hidden=false;say("");compress();
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);say("Gambar tidak bisa dibaca. Coba file lain.")};
+    im.src=url;
+  }
+
+  function later(ms){clearTimeout(timer);timer=setTimeout(compress,ms)}
+
+  async function compress(){
+    if(!cur)return;
+    var my=++seq;
+    prev.classList.add("working");dl.setAttribute("aria-disabled","true");hint.hidden=true;
+    try{
+      var m=+mx.value||0,longest=Math.max(cur.w,cur.h),s=(m&&longest>m)?m/longest:1,
+          w=Math.max(1,Math.round(cur.w*s)),h=Math.max(1,Math.round(cur.h*s)),
+          cv=document.createElement("canvas");
+      cv.width=w;cv.height=h;
+      var x=cv.getContext("2d");
+      if(!x)throw new Error("canvas");
+      if(fmt==="jpeg"){x.fillStyle="#fff";x.fillRect(0,0,w,h)} // JPEG tidak punya transparansi
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+      x.drawImage(cur.img,0,0,w,h);
+      var type=fmt==="webp"?"image/webp":"image/jpeg",
+          blob=await new Promise(function(r){cv.toBlob(r,type,(+q.value)/100)});
+      if(my!==seq)return; // ada pengaturan yang lebih baru
+      if(!blob||blob.type!==type)throw new Error("encode");
+
+      if(resUrl)URL.revokeObjectURL(resUrl);
+      resUrl=URL.createObjectURL(blob);
+      pic.src=resUrl;
+      var saved=Math.round((1-blob.size/cur.file.size)*100);
+      stats.innerHTML="<b>"+size(cur.file.size)+"</b> \u2192 <b>"+size(blob.size)+"</b>"+
+        (saved>0?'<span class="save">hemat '+saved+"%</span>":"")+"<br>"+w+"\u00D7"+h+" px \u00B7 "+(fmt==="webp"?"WebP":"JPEG");
+      if(blob.size>=cur.file.size){hint.hidden=false;hint.textContent="Hasil belum lebih kecil dari file asli. Turunkan kualitas atau perkecil ukuran maksimal."}
+      dl.href=resUrl;dl.setAttribute("download",baseName(cur.file.name)+"-kompres."+(fmt==="webp"?"webp":"jpg"));
+      dl.removeAttribute("aria-disabled");
+      say("");
+    }catch(e){
+      if(my!==seq)return;
+      stats.textContent="";
+      say(e.message==="encode"?"Browser ini tidak bisa membuat format "+(fmt==="webp"?"WebP":"JPEG")+". Coba format lain."
+        :"Foto terlalu besar untuk diproses perangkat ini. Pilih ukuran maksimal yang lebih kecil.");
+    }
+    if(my===seq)prev.classList.remove("working");
+  }
+
+  q.addEventListener("input",function(){qv.textContent=q.value+"%";later(220)});
+  mx.addEventListener("change",function(){later(0)});
+  fj.addEventListener("click",function(){setFmt("jpeg")});
+  fw.addEventListener("click",function(){if(!fw.disabled)setFmt("webp")});
+
+  // Tahan tombol untuk melihat foto asli, lepas untuk kembali ke hasil.
+  function showOrig(){if(cur)pic.src=cur.url}
+  function showRes(){if(resUrl)pic.src=resUrl}
+  peek.addEventListener("pointerdown",function(e){e.preventDefault();showOrig()});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(n){peek.addEventListener(n,showRes)});
+  peek.addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();showOrig()}});
+  peek.addEventListener("keyup",showRes);
+  peek.addEventListener("contextmenu",function(e){e.preventDefault()});
+
+  function choose(){file.value="";file.click()}
+  again.addEventListener("click",choose);
+  file.addEventListener("change",function(){pick(file.files&&file.files[0])});
+  dl.addEventListener("click",function(e){if(dl.getAttribute("aria-disabled")==="true")e.preventDefault()});
+  ["dragenter","dragover"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove("over")})});
+  drop.addEventListener("drop",function(e){pick(e.dataTransfer&&e.dataTransfer.files[0])});
+  addEventListener("paste",function(e){var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f)pick(f)});
+})();
+</script>
+<script src="/assets/lenis-1.3.27.min.js"></script>
+<script src="/site.js"></script>
+</body>
+</html>
