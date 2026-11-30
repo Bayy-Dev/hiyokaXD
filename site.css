@@ -169,7 +169,7 @@ body.nofoot main{padding-bottom:calc(4.7rem + 14px + env(safe-area-inset-bottom,
 .fi svg{width:1.45rem;height:1.45rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .fopen .fi{opacity:1;pointer-events:auto;transform:translate(var(--x),var(--y)) scale(1);transition:transform .5s cubic-bezier(.34,1.56,.64,1) calc(var(--i)*40ms),opacity .2s ease calc(var(--i)*40ms)}
 .fopen .fi:active{transform:translate(var(--x),var(--y)) scale(.9)}
-.ftoast{display:block;position:fixed;left:50%;bottom:calc(232px + env(safe-area-inset-bottom,0px));z-index:60;transform:translate(-50%,8px);padding:.45rem 1rem;border:2px solid var(--ink);border-radius:999px;background:var(--gold);color:var(--ink);font:700 .85rem var(--display);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.ftoast{display:block;position:fixed;left:50%;bottom:calc(300px + env(safe-area-inset-bottom,0px));z-index:60;transform:translate(-50%,8px);padding:.45rem 1rem;border:2px solid var(--ink);border-radius:999px;background:var(--gold);color:var(--ink);font:700 .85rem var(--display);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .ftoast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.fnav,.fb,.fi,.big span,.fscrim,.ftoast{transition:none!important}}
 

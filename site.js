@@ -27,7 +27,8 @@ var T=[
 {n:"Media To Url",h:"/foto-ke-link",c:"#ffe28a",p:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'},
 {n:"Glass Card IG",h:"/glass",c:"var(--sky)",p:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M7 9.5h6M7 13h10"/>'},
 {n:"Cari Pinterest",h:"/pinterest",c:"#ffe28a",p:'<path d="M12 21v-7M8.5 4h7l-1 6 3 3.5H6.5l3-3.5z"/>'},
-{n:"Gambar ke Prompt",h:"/gambar-ke-prompt",c:"var(--sky)",p:'<rect x="3" y="4" width="14" height="14" rx="3"/><circle cx="8" cy="9" r="1.4"/><path d="M4 16l4-4 3 3 2-2 3 3M19 3v4M17 5h4"/>'}
+{n:"Gambar ke Prompt",h:"/gambar-ke-prompt",c:"var(--sky)",p:'<rect x="3" y="4" width="14" height="14" rx="3"/><circle cx="8" cy="9" r="1.4"/><path d="M4 16l4-4 3 3 2-2 3 3M19 3v4M17 5h4"/>'},
+{n:"AM Preset Finder",h:"/ampreset",c:"#cfe3ff",p:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M9 11h4M11 9v4"/>'}
 ];
 /* teks berjalan di beranda: otomatis memuat semua tool yang sudah punya link (h) di daftar T.
    Tool baru cukup ditambahkan ke T, namanya langsung muncul di sini dan di menu. */
@@ -77,11 +78,16 @@ box.innerHTML='<div class="fscrim"></div>'+
 while(box.firstChild)de.appendChild(box.firstChild);
 var nav=document.querySelector(".fnav"),big=nav.querySelector(".big"),toast=document.querySelector(".ftoast"),items=[].slice.call(nav.querySelectorAll(".fi")),tt;
 function place(){
-  var r=Math.min(124,innerWidth/2-34);
-  items.forEach(function(el,i){
-    var a=(160-i*28)*Math.PI/180;
-    el.style.setProperty("--x",(r*Math.cos(a)).toFixed(1)+"px");
-    el.style.setProperty("--y",(-r*Math.sin(a)).toFixed(1)+"px");
+  /* kipas dua lapis: 4 tool pertama di lapis dalam (dekat tombol tengah, tidak menutupi tombol Beranda/Info),
+     sisanya di lapis luar. Jari-jari dibatasi lebar layar supaya tidak keluar layar di HP kecil. */
+  var n=items.length,n1=Math.min(4,n),A=[[n1,40,140],[n-n1,25,155]];
+  var r2=Math.min(168,(innerWidth/2-28)/Math.cos(25*Math.PI/180)),r1=Math.min(100,r2-54),R=[r1,r2],k=0;
+  A.forEach(function(g,ring){
+    for(var j=0;j<g[0];j++,k++){
+      var a=(g[0]>1?g[2]-j*(g[2]-g[1])/(g[0]-1):90)*Math.PI/180,el=items[k];
+      el.style.setProperty("--x",(R[ring]*Math.cos(a)).toFixed(1)+"px");
+      el.style.setProperty("--y",(-R[ring]*Math.sin(a)).toFixed(1)+"px");
+    }
   });
 }
 function setOpen(o){
