@@ -144,7 +144,7 @@ function setMedia(it,url,type,poster,dl,hls){
   }else{el=document.createElement("img");el.referrerPolicy="no-referrer";el.src=url}
   stage.appendChild(el);
   var d=dl||url;
-  $("dl").href="/api/pindl?u="+encodeURIComponent(d)+"&n="+encodeURIComponent("pinterest-"+(it.id||"media")+"."+ext(d,type));
+  $("dl").href="/api/pindl?u="+encodeURIComponent(d)+"&n="+encodeURIComponent("pinterest-"+String(it.id||"media").slice(0,16)+"."+ext(d,type));
   $("dl").removeAttribute("target")}
 function show(i){
   var it=st.items[i];if(!it)return;st.cur=i;ov.classList.add("on");document.documentElement.style.overflow="hidden";
