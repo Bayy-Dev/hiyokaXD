@@ -94,8 +94,9 @@ var nav=document.querySelector(".fnav"),big=nav.querySelector(".big"),toast=docu
 function place(){
   /* kipas dua lapis: 4 tool pertama di lapis dalam (dekat tombol tengah, tidak menutupi tombol Beranda/Info),
      sisanya di lapis luar. Jari-jari dibatasi lebar layar supaya tidak keluar layar di HP kecil. */
-  var n=items.length,n1=Math.min(4,n),A=[[n1,40,140],[n-n1,25,155]];
-  var r2=Math.min(168,(innerWidth/2-28)/Math.cos(25*Math.PI/180)),r1=Math.min(100,r2-54),R=[r1,r2],k=0;
+  var n=items.length,n1=Math.min(4,n),A=[[n1,40,140],[n-n1,30,150]];
+  var m=(items[0].offsetWidth||44)/2+16; /* jarak aman tombol terluar ke tepi layar: setengah tombol + 16px */
+  var r2=Math.min(168,(innerWidth/2-m)/Math.cos(30*Math.PI/180)),r1=Math.min(100,r2-54),R=[r1,r2],k=0;
   A.forEach(function(g,ring){
     for(var j=0;j<g[0];j++,k++){
       var a=(g[0]>1?g[2]-j*(g[2]-g[1])/(g[0]-1):90)*Math.PI/180,el=items[k];
