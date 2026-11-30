@@ -14,6 +14,7 @@ var I={
 home:'<path d="M4 11l8-7 8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"/>',
 wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
 x:'<path d="M6 6l12 12M18 6L6 18"/>',
+menu:'<path d="M5 7.5h14M5 12h14M5 16.5h14"/>',
 info:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.3 1-1.3 1.9M12 17.2v.1"/>'
 };
 var T=[
@@ -34,10 +35,10 @@ var fan=T.map(function(t,i){
 var box=document.createElement("div");
 box.innerHTML='<div class="fscrim"></div>'+
 '<nav class="fnav" aria-label="Navigasi bawah">'+
-'<a class="fb'+(isHome?' on':'')+'" href="/" data-home aria-label="Beranda">'+sv(I.home)+'</a>'+
+'<a class="fb fl'+(isHome?' on':'')+'" href="/" data-home aria-label="Beranda">'+sv(I.home)+'</a>'+
 '<div class="ftool"><div class="fan" id="fan" role="menu" aria-label="Daftar tools">'+fan+'</div>'+
-'<button type="button" class="fb big" aria-expanded="false" aria-controls="fan" aria-label="Tools"><span class="w">'+sv(I.wrench)+'</span><span class="x">'+sv(I.x)+'</span></button></div>'+
-'<a class="fb" href="'+faq+'" aria-label="Informasi">'+sv(I.info)+'</a>'+
+'<button type="button" class="fb big" aria-expanded="false" aria-controls="fan" aria-label="Tools"><span class="w">'+sv(I.wrench)+'</span><span class="x">'+sv(I.x)+'</span><span class="m">'+sv(I.menu)+'</span></button></div>'+
+'<a class="fb fr" href="'+faq+'" aria-label="Informasi">'+sv(I.info)+'</a>'+
 '</nav><div class="ftoast" role="status"></div>';
 while(box.firstChild)document.body.appendChild(box.firstChild);
 var nav=document.querySelector(".fnav"),big=nav.querySelector(".big"),toast=document.querySelector(".ftoast"),items=[].slice.call(nav.querySelectorAll(".fi")),tt;
@@ -54,9 +55,25 @@ function setOpen(o){
   big.setAttribute("aria-expanded",o?"true":"false");
   if(!o){toast.classList.remove("show")}
 }
+var mini=false,ref=scrollY,hold=0;
+function setMini(m){
+  if(m===mini)return;
+  mini=m;
+  if(m)setOpen(false);
+  nav.classList.toggle("mini",m);
+  big.setAttribute("aria-label",m?"Buka menu":"Tools");
+  if(!m){ref=scrollY;hold=performance.now()+450}
+}
+addEventListener("scroll",function(){
+  if(mini||performance.now()<hold)return;
+  if(Math.abs(scrollY-ref)>24)setMini(true);
+},{passive:true});
 function say(t){toast.textContent=t;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},1800)}
 place();addEventListener("resize",place);
-big.addEventListener("click",function(){setOpen(!de.classList.contains("fopen"))});
+big.addEventListener("click",function(){
+  if(mini){setMini(false);return}
+  setOpen(!de.classList.contains("fopen"));
+});
 document.querySelector(".fscrim").addEventListener("click",function(){setOpen(false)});
 addEventListener("keydown",function(e){if(e.key==="Escape")setOpen(false)});
 items.forEach(function(el){el.addEventListener("click",function(){
