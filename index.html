@@ -250,7 +250,12 @@ footer .brand img{border-color:var(--cream)}
         var m;
         if(cur.kind==="video"){pic.textContent="";m=el("video");m.controls=true;m.playsInline=true;pic.appendChild(m)}
         else{pb.remove();m=el("audio");m.controls=true;slot.appendChild(m)}
-        m.addEventListener("error",function(){say("Pratinjau tidak bisa diputar. Coba langsung unduh.")});
+        m.addEventListener("error",function(){
+          var code=m.error?m.error.code:0,u=m.src;
+          fetch(u,{headers:{range:"bytes=0-1"}}).then(function(r){
+            say("Pratinjau gagal (HTTP "+r.status+", "+(r.headers.get("content-type")||"tanpa tipe")+", kode "+code+"). Coba langsung unduh.");
+          }).catch(function(){say("Pratinjau gagal (kode "+code+"). Coba langsung unduh.")});
+        });
         m.src="/api/dl?inline=1&t="+cur.t;
         m.play().catch(function(){});
       });
