@@ -7,6 +7,66 @@ if(window.Lenis&&!rm){
   requestAnimationFrame(raf);
   window.lenis=lenis;
 }
+/* navbar pill ngambang (hp) + menu tools mekar dari tombol tengah */
+(function(){
+var sv=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
+var I={
+home:'<path d="M4 11l8-7 8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"/>',
+wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.3 1-1.3 1.9M12 17.2v.1"/>'
+};
+var T=[
+{n:"AIO Downloader",h:"/download",c:"var(--blue)",f:"#fff",p:'<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/>'},
+{n:"Upscaler HD",c:"var(--sky)",p:'<rect x="3" y="4" width="18" height="16" rx="5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 18l5-5 3.5 3.5 2.5-2.5 4 4"/>'},
+{n:"Pembuat QR Code",c:"#ffe28a",p:'<rect x="4" y="4" width="6" height="6" rx="2.5"/><rect x="14" y="4" width="6" height="6" rx="2.5"/><rect x="4" y="14" width="6" height="6" rx="2.5"/><path d="M14 14h2.5M19.5 14v2.5M14 19.5h2.5M19.5 19.5h.5"/>'},
+{n:"Kompres Gambar",c:"var(--paper)",p:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>'},
+{n:"Hapus Background",c:"#cfe3ff",p:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>'},
+{n:"Video ke MP3",c:"var(--sky)",p:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'}
+];
+var faq=document.getElementById("faq")?"#faq":document.getElementById("tanya-jawab")?"#tanya-jawab":"/#faq";
+var isHome=/^\/(index(\.html)?)?$/.test(location.pathname);
+var fan=T.map(function(t,i){
+  var a=t.h?'<a class="fi" href="'+t.h+'"':'<button type="button" class="fi"';
+  a+=' role="menuitem" style="--c:'+t.c+(t.f?';--fg:'+t.f:'')+';--i:'+i+'" data-n="'+t.n+'"'+(t.h?'':' data-soon="1"')+' aria-label="'+t.n+(t.h?'':' (segera hadir)')+'">'+sv(t.p);
+  return a+(t.h?'</a>':'</button>');
+}).join("");
+var box=document.createElement("div");
+box.innerHTML='<div class="fscrim"></div>'+
+'<nav class="fnav" aria-label="Navigasi bawah">'+
+'<a class="fb'+(isHome?' on':'')+'" href="/" data-home aria-label="Beranda">'+sv(I.home)+'</a>'+
+'<div class="ftool"><div class="fan" id="fan" role="menu" aria-label="Daftar tools">'+fan+'</div>'+
+'<button type="button" class="fb big" aria-expanded="false" aria-controls="fan" aria-label="Tools"><span class="w">'+sv(I.wrench)+'</span><span class="x">'+sv(I.x)+'</span></button></div>'+
+'<a class="fb" href="'+faq+'" aria-label="Informasi">'+sv(I.info)+'</a>'+
+'</nav><div class="ftoast" role="status"></div>';
+while(box.firstChild)document.body.appendChild(box.firstChild);
+var nav=document.querySelector(".fnav"),big=nav.querySelector(".big"),toast=document.querySelector(".ftoast"),items=[].slice.call(nav.querySelectorAll(".fi")),tt;
+function place(){
+  var r=Math.min(124,innerWidth/2-34);
+  items.forEach(function(el,i){
+    var a=(160-i*28)*Math.PI/180;
+    el.style.setProperty("--x",(r*Math.cos(a)).toFixed(1)+"px");
+    el.style.setProperty("--y",(-r*Math.sin(a)).toFixed(1)+"px");
+  });
+}
+function setOpen(o){
+  de.classList.toggle("fopen",o);
+  big.setAttribute("aria-expanded",o?"true":"false");
+  if(!o){toast.classList.remove("show")}
+}
+function say(t){toast.textContent=t;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},1800)}
+place();addEventListener("resize",place);
+big.addEventListener("click",function(){setOpen(!de.classList.contains("fopen"))});
+document.querySelector(".fscrim").addEventListener("click",function(){setOpen(false)});
+addEventListener("keydown",function(e){if(e.key==="Escape")setOpen(false)});
+items.forEach(function(el){el.addEventListener("click",function(){
+  if(el.hasAttribute("data-soon")){say(el.getAttribute("data-n")+" segera hadir")}else{setOpen(false)}
+})});
+nav.querySelectorAll("a.fb").forEach(function(a){a.addEventListener("click",function(e){
+  setOpen(false);
+  if(a.hasAttribute("data-home")&&isHome){e.preventDefault();if(lenis)lenis.scrollTo(0,{duration:1.1});else scrollTo({top:0,behavior:rm?"auto":"smooth"})}
+})});
+})();
 q('a[href^="#"]').forEach(function(a){
   a.addEventListener("click",function(e){
     var el=document.querySelector(a.getAttribute("href"));

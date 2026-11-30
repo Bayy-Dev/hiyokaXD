@@ -122,6 +122,36 @@ nav .btn{padding:.4rem .85rem;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
 .bgfx .o4{width:84px;height:84px}
 }
 
+/* navbar pill ngambang (hp) */
+.fnav,.fscrim,.ftoast{display:none}
+@media(max-width:719px){
+header{display:none}
+html{scroll-padding-top:16px}
+.hero{padding-top:2rem}
+footer{padding-bottom:7rem}
+.fscrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(1,9,38,.3);opacity:0;pointer-events:none;transition:opacity .25s}
+.fopen .fscrim{opacity:1;pointer-events:auto}
+.fnav{display:flex;align-items:center;gap:.9rem;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;padding:.4rem .6rem;border:var(--bd);border-radius:999px;background:var(--paper);box-shadow:3px 3px 0 var(--ink)}
+.fb{position:relative;display:grid;place-items:center;width:2.9rem;height:2.9rem;padding:0;border:2px solid transparent;border-radius:50%;background:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .12s}
+.fb svg{width:1.4rem;height:1.4rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.fb.on{background:var(--gold);border-color:var(--ink)}
+.fb:active{transform:scale(.9)}
+.fb.big{z-index:2;width:3.5rem;height:3.5rem;margin:-.2rem .1rem;background:var(--blue);color:#fff;border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.big span{position:absolute;inset:0;display:grid;place-items:center;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.big .x{opacity:0;transform:rotate(-90deg) scale(.4)}
+.fopen .big .x{opacity:1;transform:none}
+.fopen .big .w{opacity:0;transform:rotate(90deg) scale(.4)}
+.ftool{position:relative}
+.fan{position:absolute;left:50%;top:50%;width:0;height:0;z-index:1}
+.fi{position:absolute;left:-1.5rem;top:-1.5rem;display:grid;place-items:center;width:3rem;height:3rem;padding:0;border:var(--bd);border-radius:50%;background:var(--c);color:var(--fg,var(--ink));box-shadow:2px 2px 0 var(--ink);cursor:pointer;opacity:0;pointer-events:none;transform:translate(0,0) scale(.2);transition:transform .2s ease,opacity .15s;-webkit-tap-highlight-color:transparent}
+.fi svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.fopen .fi{opacity:1;pointer-events:auto;transform:translate(var(--x),var(--y)) scale(1);transition:transform .5s cubic-bezier(.34,1.56,.64,1) calc(var(--i)*40ms),opacity .2s ease calc(var(--i)*40ms)}
+.fopen .fi:active{transform:translate(var(--x),var(--y)) scale(.9)}
+.ftoast{display:block;position:fixed;left:50%;bottom:calc(220px + env(safe-area-inset-bottom,0px));z-index:60;transform:translate(-50%,8px);padding:.45rem 1rem;border:2px solid var(--ink);border-radius:999px;background:var(--gold);color:var(--ink);font:700 .85rem var(--display);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.ftoast.show{opacity:1;transform:translate(-50%,0)}
+}
+@media(max-width:719px) and (prefers-reduced-motion:reduce){.fi,.big span,.fscrim,.ftoast{transition:none!important}}
+
 /* skeleton shimmer */
 :root{--shim:linear-gradient(90deg,#ece5bd 30%,#fffdf6 50%,#ece5bd 70%)}
 @keyframes shimmer{to{background-position:-200% 0}}
