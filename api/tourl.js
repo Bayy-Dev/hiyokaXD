@@ -3,6 +3,7 @@
 // Tidak butuh API key. Hanya menerima gambar dan video pendek (cek dari isi file) supaya tidak jadi proxy hosting file sembarang.
 // Video: maks 50 MB dan 30 detik. Video >4 MB masuk lewat Vercel Blob (lihat api/tourlvid.js): body berisi JSON {"blob":"<url>"}.
 import { del } from "@vercel/blob";
+import { blobToken } from "../lib/blobtoken.js";
 
 const UA = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36";
 const MAX_BYTES = 4.3 * 1024 * 1024; // batas body Vercel ±4,5 MB
@@ -184,7 +185,7 @@ export default async function handler(req, res) {
   if (String(req.headers["content-type"] || "").includes("application/json")) {
     blobUrl = req.body && typeof req.body === "object" ? req.body.blob : null;
     const got = await fromBlob(blobUrl, deadline).catch(() => null);
-    if (got === "big") { del(blobUrl).catch(() => {}); return fail(res, 413, "TOO_BIG"); }
+    if (got === "big") { del(blobUrl, { token: blobToken() }).catch(() => {}); return fail(res, 413, "TOO_BIG"); }
     if (!got) return fail(res, 400, "BAD_BLOB");
     buf = got;
   } else {
@@ -222,6 +223,6 @@ export default async function handler(req, res) {
     if (!results.length) return fail(res, 502, "ALL_FAIL");
     return res.status(200).json({ status: "ok", results, failed });
   } finally {
-    if (blobUrl) del(blobUrl).catch(() => {});
+    if (blobUrl) del(blobUrl, { token: blobToken() }).catch(() => {});
   }
 }
