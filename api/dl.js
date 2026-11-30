@@ -11,16 +11,21 @@ export default async function handler(req, res) {
   try { u = new URL(t.url); } catch { return res.status(400).end(); }
   if (u.protocol !== "https:" || net.isIP(u.hostname) || u.hostname === "localhost") return res.status(400).end();
 
-  const up = await fetch(u, {
-    headers: { "user-agent": UA, accept: "*/*", referer: t.referer || "", ...(t.cookie ? { cookie: t.cookie } : {}) },
-    signal: AbortSignal.timeout(58000),
-  }).catch(() => null);
+  const headers = { "user-agent": UA, accept: "*/*", referer: t.referer || "" };
+  if (t.cookie) headers.cookie = t.cookie;
+  if (req.headers.range) headers.range = req.headers.range; // dibutuhkan player untuk seek
+
+  const up = await fetch(u, { headers, signal: AbortSignal.timeout(58000) }).catch(() => null);
   if (!up || !up.ok || !up.body) return res.status(502).send("Sumber tidak mengirim file. Coba lagi.");
 
+  res.status(up.status); // 200 atau 206
   res.setHeader("content-type", up.headers.get("content-type") || "application/octet-stream");
-  const len = up.headers.get("content-length");
-  if (len) res.setHeader("content-length", len);
-  res.setHeader("content-disposition", `${t.inline ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(t.filename || "hiyoka")}`);
+  res.setHeader("accept-ranges", up.headers.get("accept-ranges") || "bytes");
+  const range = up.headers.get("content-range"), len = up.headers.get("content-length");
+  if (range) res.setHeader("content-range", range);
+  if (len && !up.headers.get("content-encoding")) res.setHeader("content-length", len);
+  const inline = t.inline || req.query?.inline === "1"; // ?inline=1 hanya mengubah cara tampil, bukan URL sumber
+  res.setHeader("content-disposition", `${inline ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(t.filename || "hiyoka")}`);
   res.setHeader("cache-control", "private, no-store");
 
   const stream = Readable.fromWeb(up.body);
