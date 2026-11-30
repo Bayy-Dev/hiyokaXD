@@ -88,6 +88,9 @@ footer .links{display:flex;gap:1.2rem}
 footer a{color:var(--gold);font-weight:700}
 footer .brand{color:var(--cream)}
 footer small{opacity:.8}
+/* footer nempel ke bawah layar di halaman pendek (/hd, /download) */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1 0 auto}
 .js .rv{opacity:0;transform:translateY(56px);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
 .js .rv.in{opacity:1;transform:none;transition-duration:.65s;transition-delay:var(--d,0ms)}
 .js .card.rv.in:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink);transition-duration:.15s;transition-delay:0ms}
