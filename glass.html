@@ -68,7 +68,7 @@
 
       <div class="panel" id="panel" hidden>
         <div class="prev"><canvas id="cv" aria-label="Pratinjau kartu kaca"></canvas></div>
-        <p class="tip">Seret untuk menggeser, scroll atau cubit untuk zoom.</p>
+        <p class="tip">Seret untuk menggeser, scroll atau cubit untuk zoom. Screenshot selalu menutupi seluruh kartu.</p>
         <div class="ctl">
           <div><label for="z">Ukuran <output id="zo">100%</output></label><input id="z" type="range" min="20" max="400" value="100"></div>
           <div><label for="r">Putar <output id="ro">0°</output></label><input id="r" type="range" min="-30" max="30" value="0"></div>
@@ -97,7 +97,7 @@ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
 function mat(c){var a=(T.tr[0]-T.tl[0])/CW*S,b=(T.tr[1]-T.tl[1])/CW*S,d=(T.bl[0]-T.tl[0])/CH*S,e=(T.bl[1]-T.tl[1])/CH*S;c.setTransform(a,b,d,e,T.tl[0]*S,T.tl[1]*S)}
 function blurred(){
   var w=cv.width,h=cv.height,a=document.createElement("canvas"),b=document.createElement("canvas");
-  a.width=Math.round(w/16);a.height=Math.round(h/16);b.width=Math.round(w/6);b.height=Math.round(h/6);
+  a.width=Math.round(w/80);a.height=Math.round(h/80);b.width=Math.round(w/6);b.height=Math.round(h/6);
   var ac=a.getContext("2d"),bc=b.getContext("2d");ac.imageSmoothingQuality=bc.imageSmoothingQuality="high";
   ac.drawImage(img,0,0,a.width,a.height);bc.drawImage(a,0,0,b.width,b.height);return b}
 function draw(){
@@ -122,7 +122,17 @@ function draw(){
     cx.fillStyle=g;cx.fillRect(0,0,CW,CH);cx.restore();
   }
 }
-var raf=0;function up(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);
+function clamp(){
+  if(!shot)return;
+  var hx=CW/2-26,hy=CH/2-26,a=st.r*Math.PI/180,c=Math.cos(a),n=Math.sin(a);
+  var ex=hx*Math.abs(c)+hy*Math.abs(n),ey=hx*Math.abs(n)+hy*Math.abs(c);
+  var mn=Math.max(2*ex/shot.width,2*ey/shot.height);
+  st.s=Math.min(4,Math.max(st.s,mn));
+  var ux=c*st.x+n*st.y,uy=-n*st.x+c*st.y,lx=Math.max(0,st.s*shot.width/2-ex),ly=Math.max(0,st.s*shot.height/2-ey);
+  ux=Math.min(lx,Math.max(-lx,ux));uy=Math.min(ly,Math.max(-ly,uy));
+  st.x=c*ux-n*uy;st.y=n*ux+c*uy;$("z").min=Math.ceil(mn*100);
+}
+var raf=0;function up(){clamp();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);
   $("zo").textContent=Math.round(st.s*100)+"%";$("ro").textContent=Math.round(st.r)+"°";$("oo").textContent=Math.round(st.o*100)+"%";$("go").textContent=Math.round(st.g*100)+"%";
   $("z").value=st.s*100;$("r").value=st.r;$("o").value=st.o*100;$("g").value=st.g*100}
 function fit(){
