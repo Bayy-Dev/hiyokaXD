@@ -7,6 +7,19 @@ if(window.Lenis&&!rm){
   requestAnimationFrame(raf);
   window.lenis=lenis;
 }
+/* alert kartu: jatuh dari atas layar, hilang otomatis (pakai hyAlert("pesan") dari mana saja) */
+window.hyAlert=function(msg,title){
+  var old=document.querySelector(".halert");if(old)old.remove();
+  var d=document.createElement("div");d.className="halert";d.setAttribute("role","alert");
+  d.innerHTML='<span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16.5v.1"/><path d="M10.3 4.3L2.9 17.2A2 2 0 0 0 4.6 20.2h14.8a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/></svg></span><div class="ht"><b></b><span></span></div><button type="button" class="hx" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  d.querySelector("b").textContent=title||"Error";
+  d.querySelector(".ht span").textContent=msg;
+  document.body.appendChild(d);
+  var gone=false,t;
+  function close(){if(gone)return;gone=true;clearTimeout(t);d.classList.add("out");setTimeout(function(){d.remove()},rm?0:320)}
+  d.querySelector(".hx").addEventListener("click",close);
+  t=setTimeout(close,3800);
+};
 /* navbar pill ngambang (hp) + menu tools mekar dari tombol tengah */
 var fnavCollapse=null,fnavIntro=null,fnavLeave=null;
 (function(){
@@ -145,7 +158,7 @@ big.addEventListener("click",function(){
 document.querySelector(".fscrim").addEventListener("click",function(){setOpen(false)});
 addEventListener("keydown",function(e){if(e.key==="Escape")setOpen(false)});
 items.forEach(function(el){el.addEventListener("click",function(){
-  if(el.hasAttribute("data-err")){alert(el.getAttribute("data-n")+" sedang bermasalah")}else if(el.hasAttribute("data-soon")){say(el.getAttribute("data-n")+" segera hadir")}else{setOpen(false)}
+  if(el.hasAttribute("data-err")){setOpen(false);hyAlert(el.getAttribute("data-n")+" sedang bermasalah")}else if(el.hasAttribute("data-soon")){say(el.getAttribute("data-n")+" segera hadir")}else{setOpen(false)}
 })});
 nav.querySelectorAll("a.fb").forEach(function(a){a.addEventListener("click",function(e){
   setOpen(false);
