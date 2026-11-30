@@ -54,6 +54,20 @@ async function upload(buf, type, key) {
   return j.path;
 }
 
+// Host utama: Catbox (tanpa key). api-faa terbukti bisa baca link dari sini.
+async function uploadCatbox(buf, type) {
+  const form = new FormData();
+  form.append("reqtype", "fileupload");
+  form.append("fileToUpload", new Blob([buf], { type: type.mime }), `image.${type.ext}`);
+  const r = await fetch("https://catbox.moe/user/api.php", { method: "POST", body: form, signal: AbortSignal.timeout(20000) });
+  const t = (await r.text()).trim();
+  if (!r.ok || !/^https:\/\/files\.catbox\.moe\/\S+$/i.test(t)) {
+    console.error(`catbox gagal: HTTP ${r.status} body=${t.slice(0, 200)}`);
+    throw Object.assign(new Error(`catbox HTTP ${r.status}`), { code: "UPLOAD_FAIL" });
+  }
+  return t;
+}
+
 // Cari URL hasil di berbagai kemungkinan bentuk respons.
 function pickResult(j) {
   const c = [j?.result?.image_upscaled, j?.result?.url, j?.result?.image, j?.result?.result, j?.result, j?.image_upscaled, j?.url, j?.data?.url, j?.data?.image_upscaled, j?.data];
@@ -100,8 +114,13 @@ export default async function handler(req, res) {
   if (!type) return fail(res, 415, "BAD_TYPE");
 
   try {
-    const hosted = await upload(buf, type, key);
-    const out = await enhance(hosted);
+    const hosts = [() => uploadCatbox(buf, type), () => upload(buf, type, key)];
+    let out, lastErr;
+    for (const up of hosts) {
+      try { out = await enhance(await up()); break; }
+      catch (e) { lastErr = e; if (e?.name === "TimeoutError" || e?.name === "AbortError") throw e; }
+    }
+    if (!out) throw lastErr;
     const m = /\.(jpe?g|png|webp)(?:$|\?)/i.exec(new URL(out).pathname + "?");
     const name = `hiyokaxd_hd.${m ? m[1].toLowerCase().replace("jpeg", "jpg") : "jpg"}`;
     const tok = (inline) => seal({ url: out, cookie: "", filename: name, inline, referer: "" }, 1800);
