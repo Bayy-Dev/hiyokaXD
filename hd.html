@@ -114,7 +114,14 @@
       msg=$("msg"),out=$("out"),cmp=$("cmp"),imgA=$("imgA"),imgB=$("imgB"),dl=$("dl"),more=$("more");
   var cur=null,busy=false,drag=false,OK=/^image\/(jpeg|png|webp)$/,EXT={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp"};
 
-  function say(t,b){msg.hidden=!t;msg.textContent=t||"";msg.classList.toggle("busy",!!b)}
+  // Pesan proses tampil DI DALAM kartu (menggantikan baris info file); pesan error tetap di bawah kartu.
+  var metaTxt="";
+  function say(t,b){
+    msg.classList.remove("busy");
+    if(b){msg.hidden=true;msg.textContent="";meta.textContent=t;return}
+    meta.textContent=metaTxt;
+    msg.hidden=!t;msg.textContent=t||"";
+  }
   function size(n){return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
   function free(){if(cur&&cur.url)URL.revokeObjectURL(cur.url);cur=null}
 
@@ -126,7 +133,7 @@
     var url=URL.createObjectURL(f),im=new Image();
     im.onload=function(){
       free();cur={file:f,url:url,w:im.naturalWidth,h:im.naturalHeight};
-      pic.src=url;meta.textContent=(f.name||"foto")+" \u00B7 "+cur.w+"\u00D7"+cur.h+" \u00B7 "+size(f.size);
+      pic.src=url;metaTxt=(f.name||"foto")+" \u00B7 "+cur.w+"\u00D7"+cur.h+" \u00B7 "+size(f.size);meta.textContent=metaTxt;
       drop.hidden=true;out.hidden=true;panel.hidden=false;go.disabled=false;say("");
     };
     im.onerror=function(){URL.revokeObjectURL(url);say("Gambar tidak bisa dibaca. Coba file lain.")};
