@@ -31,7 +31,7 @@ const MESSAGES = {
   HD_FAIL: "Server HD gagal memproses gambar ini. Coba gambar lain atau ulangi nanti.",
   TIMEOUT: "Proses terlalu lama. Coba lagi dengan gambar yang lebih kecil.",
 };
-const fail = (res, status, code) => res.status(status).json({ status: "error", code, message: MESSAGES[code] });
+const fail = (res, status, code, trail) => res.status(status).json({ status: "error", code, message: MESSAGES[code] + (trail ? ` [debug: ${trail}]` : "") });
 
 // Cek tipe dari isi file (bukan dari header yang bisa dipalsukan).
 function sniff(b) {
@@ -115,16 +115,19 @@ export default async function handler(req, res) {
 
   const t0 = Date.now();
   const left = () => BUDGET_MS - (Date.now() - t0);
+  const trail = []; // jejak langkah (tanpa key/URL) buat debug sementara
+  const note = (x) => trail.push(String(x).replace(/https?:\/\/\S+/g, "<url>").slice(0, 70));
   try {
-    const hosts = [(ms) => uploadTermai(buf, type, key, ms), (ms) => uploadCatbox(buf, type, ms)];
+    const hosts = [["termai", (ms) => uploadTermai(buf, type, key, ms)], ["catbox", (ms) => uploadCatbox(buf, type, ms)]];
     let out, lastErr;
-    for (const up of hosts) {
+    for (const [name, up] of hosts) {
       if (left() < 20000) break; // sisa waktu tidak cukup untuk percobaan lain
       try {
         const hosted = await up(Math.min(15000, left() - 5000));
+        note(`${name} upload ok`);
         out = await enhance(hosted, Math.min(45000, left() - 1000));
         break;
-      } catch (e) { lastErr = e; console.error("hd percobaan gagal:", e?.code || "", e?.message || e); }
+      } catch (e) { lastErr = e; note(`${name}: ${e?.message || e?.code || "error"}`); console.error("hd percobaan gagal:", e?.code || "", e?.message || e); }
     }
     if (!out) throw lastErr || bad("TIMEOUT", "waktu habis");
 
@@ -139,7 +142,7 @@ export default async function handler(req, res) {
     });
   } catch (e) {
     console.error("hd gagal:", e?.code || "", e?.message || e);
-    if (isTimeout(e)) return fail(res, 504, "TIMEOUT");
-    return fail(res, 502, e?.code === "UPLOAD_FAIL" ? "UPLOAD_FAIL" : "HD_FAIL");
+    if (isTimeout(e)) return fail(res, 504, "TIMEOUT", trail.join(" > "));
+    return fail(res, 502, e?.code === "UPLOAD_FAIL" ? "UPLOAD_FAIL" : "HD_FAIL", trail.join(" > "));
   }
 }
