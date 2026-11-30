@@ -15,7 +15,7 @@ q('a[href^="#"]').forEach(function(a){
     if(lenis)lenis.scrollTo(el,{offset:-96,duration:1.2});else el.scrollIntoView({behavior:rm?"auto":"smooth"});
   });
 });
-addEventListener("pageshow",function(e){if(e.persisted)de.classList.remove("leaving")});
+addEventListener("pageshow",function(e){if(e.persisted)de.classList.remove("leaving","leaving-back")});
 document.addEventListener("click",function(e){
   if(rm||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   var a=e.target.closest&&e.target.closest("a[href]");
@@ -23,7 +23,9 @@ document.addEventListener("click",function(e){
   var u=new URL(a.href,location.href);
   if(u.origin!==location.origin||(u.pathname===location.pathname&&u.search===location.search))return;
   e.preventDefault();
+  var dp=function(p){return p.replace(/\/+$/,"").split("/").filter(Boolean).length};
   de.classList.add("leaving");
+  if(dp(u.pathname)<dp(location.pathname))de.classList.add("leaving-back");
   setTimeout(function(){location.href=a.href},260);
 });
 q("img").forEach(function(i){
