@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hiyoka | Gambar ke XML Alight Motion</title>
+<meta name="description" content="Ubah gambar jadi SVG, lalu jadi XML vektor Alight Motion. Diproses di browser, tanpa upload.">
+<meta name="theme-color" content="#fef9d4">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-round-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-round-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="hiyoka">
+<meta property="og:description" content="Ubah gambar jadi SVG, lalu jadi XML vektor Alight Motion. Diproses di browser, tanpa upload.">
+<meta property="og:image" content="/assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.hero>div{width:100%}
+.hero .lead{max-width:34rem;margin-inline:auto}
+.dz{display:block;max-width:36rem;margin:0 auto;padding:1.1rem;border:var(--bd);border-radius:20px;background:var(--paper);box-shadow:var(--sh);font:700 1rem var(--display);cursor:pointer;text-align:center}
+.dz small{display:block;margin-top:.2rem;font:500 .82rem var(--body)}
+.dz input{display:none}
+#opt{max-width:36rem;margin:1rem auto 0;display:none;grid-template-columns:1fr 1fr;gap:.7rem;text-align:left}
+#opt.on{display:grid}
+#opt label{display:flex;flex-direction:column;gap:.25rem;font:700 .85rem var(--display)}
+#opt select,#opt input[type=range]{width:100%}
+#opt select{padding:.5rem .7rem;border:2px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);font:500 .95rem var(--body)}
+#opt .ck{flex-direction:row;align-items:center;gap:.5rem}
+#opt .ck input{width:1.1rem;height:1.1rem;accent-color:var(--blue)}
+#out{max-width:36rem;margin:1.2rem auto 0;display:none;flex-direction:column;gap:.8rem}
+#out.on{display:flex}
+.pv{display:grid;place-items:center;padding:.6rem;border:var(--bd);border-radius:20px;background:repeating-conic-gradient(#e9e2b8 0 25%,#fffdf6 0 50%) 0 0/20px 20px;box-shadow:var(--sh)}
+.pv img{display:block;max-width:100%;max-height:52vh}
+.act{display:flex;flex-wrap:wrap;gap:.6rem}
+.act .btn{flex:1 1 9rem;text-align:center}
+#msg{text-align:center;margin-top:1rem;font-weight:700}
+#inf{font-size:.88rem;line-height:1.5;text-align:center}
+</style>
+</head>
+<body class="nofoot">
+<div class="bgfx" aria-hidden="true"><i class="o1" data-p="-.2"></i><i class="o2" data-p=".14"></i><i class="o3" data-p="-.3"></i><i class="o4" data-p=".18"></i></div>
+
+<header><div class="wrap">
+  <nav aria-label="Menu utama">
+    <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+    <ul><li><a href="/#tools">Tools</a></li><li><a href="/download">Downloader</a></li><li><a href="/#faq">Tanya jawab</a></li></ul>
+    <a class="btn blue" href="#pilih">Pilih</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="wrap hero" id="pilih">
+    <div>
+      <h1>Gambar ke <em>XML Alight Motion</em>.</h1>
+      <p class="lead">Pilih gambar (atau file SVG), kami ubah jadi vektor lalu XML yang bisa diimpor ke Alight Motion. Diproses di browser, tanpa upload.</p>
+      <label class="dz" for="f">Pilih gambar atau SVG<small>PNG, JPG, WebP, atau SVG. Paling bagus untuk logo dan gambar sedikit warna.</small><input id="f" type="file" accept="image/*,.svg"></label>
+      <div id="opt">
+        <label>Jumlah warna: <span id="vc">8</span><input id="c" type="range" min="2" max="16" value="8"></label>
+        <label>Detail: <span id="vd">3</span><input id="d" type="range" min="1" max="5" value="3"></label>
+        <label>Ukuran kanvas<select id="z"><option value="1080x1080">1080 x 1080</option><option value="1080x1920">1080 x 1920 (9:16)</option><option value="1920x1080">1920 x 1080 (16:9)</option></select></label>
+        <div><label class="ck"><input id="a" type="checkbox">Animasi pop</label><label class="ck"><input id="b" type="checkbox" checked>Buang latar</label></div>
+      </div>
+      <p id="msg" role="status"></p>
+      <div id="out">
+        <div class="pv"><img id="pv" alt="Preview hasil"></div>
+        <p id="inf"></p>
+        <div class="act"><a class="btn blue" id="dx" href="#">Unduh XML</a><a class="btn ghost" id="ds" href="#">Unduh SVG</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/assets/imagetracer-1.2.6.js"></script>
+<script src="/svg2am.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},msg=$("msg"),S={img:null,svg:null,name:"vector"},timer=0,urls=[];
+var LV={1:[2,24],2:[1.5,14],3:[1,8],4:[.6,4],5:[.35,2]};
+function parse(s){var d=new DOMParser().parseFromString(s,"image/svg+xml");if(d.getElementsByTagName("parsererror").length)throw new Error("File SVG tidak valid");return d}
+function blobUrl(t,m){var u=URL.createObjectURL(new Blob([t],{type:m}));urls.push(u);return u}
+function run(){
+  if(!S.img&&!S.svg)return;
+  msg.textContent="Memproses...";
+  setTimeout(function(){
+    try{
+      var svg=S.svg,bg=null;
+      if(S.img){
+        var iw=S.img.naturalWidth,ih=S.img.naturalHeight,k=Math.min(1,700/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*k)),h=Math.max(1,Math.round(ih*k)),cv=document.createElement("canvas");
+        cv.width=w;cv.height=h;var cx=cv.getContext("2d");cx.drawImage(S.img,0,0,w,h);
+        var id=cx.getImageData(0,0,w,h),pal=SVG2AM.palette(id.data,+$("c").value),lv=LV[$("d").value];
+        svg=ImageTracer.imagedataToSVG(id,{pal:pal,numberofcolors:pal.length,colorquantcycles:1,ltres:lv[0],qtres:lv[0],pathomit:lv[1],strokewidth:0,roundcoords:1,viewbox:true});
+        if($("b").checked)bg=SVG2AM.cornerBg(id);
+      }
+      var z=$("z").value.split("x"),r=SVG2AM.convert(svg,{parse:parse,width:+z[0],height:+z[1],animate:$("a").checked,title:S.name,bg:bg});
+      urls.splice(0).forEach(URL.revokeObjectURL);
+      $("pv").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(r.preview);
+      $("dx").href=blobUrl(r.xml,"application/xml");$("dx").download=S.name+".xml";
+      $("ds").href=blobUrl(svg,"image/svg+xml");$("ds").download=S.name+".svg";
+      var w2=[],W=r.warn;
+      if(W.gradient)w2.push("gradien diubah jadi warna solid");
+      ["use","text","image","foreignobject"].forEach(function(t){if(W[t])w2.push("elemen "+t+" dilewati")});
+      if(r.shapes>150)w2.push("layer banyak, kurangi jumlah warna atau detail biar Alight Motion tidak berat");
+      $("inf").textContent=r.shapes+" layer warna, "+r.points+" titik, XML "+Math.max(1,Math.round(r.xml.length/1024))+" KB."+(w2.length?" Catatan: "+w2.join("; ")+".":"");
+      $("out").classList.add("on");msg.textContent="";
+    }catch(e){$("out").classList.remove("on");msg.textContent=(e&&e.message)||"Gagal memproses. Coba gambar lain."}
+  },30)}
+function later(){clearTimeout(timer);timer=setTimeout(run,350)}
+$("f").onchange=function(){
+  var f=this.files[0];if(!f)return;
+  if(f.size>10*1048576){msg.textContent="File terlalu besar (maks 10 MB).";return}
+  S.name=(f.name.replace(/\.[^.]+$/,"").replace(/[^\w\- ]+/g,"").trim()||"vector").slice(0,40);
+  $("opt").classList.add("on");
+  if(/svg/i.test(f.type)||/\.svg$/i.test(f.name)){
+    var rd=new FileReader();rd.onload=function(){S.img=null;S.svg=String(rd.result);run()};rd.readAsText(f);
+  }else{
+    var im=new Image(),u=URL.createObjectURL(f);
+    im.onload=function(){URL.revokeObjectURL(u);S.svg=null;S.img=im;run()};
+    im.onerror=function(){msg.textContent="Gambar tidak bisa dibaca."};im.src=u;
+  }};
+$("c").oninput=function(){$("vc").textContent=this.value;later()};
+$("d").oninput=function(){$("vd").textContent=this.value;later()};
+["z","a","b"].forEach(function(i){$(i).onchange=later});
+})();
+</script>
+<script src="/assets/lenis-1.3.27.min.js"></script>
+<script src="/site.js"></script>
+</body>
+</html>

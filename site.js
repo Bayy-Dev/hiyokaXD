@@ -41,6 +41,7 @@ var T=[
 {n:"Glass Card IG",h:"/glass",c:"var(--sky)",p:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M7 9.5h6M7 13h10"/>'},
 {n:"Cari Pinterest",h:"/pinterest",c:"#ffe28a",p:'<path d="M12 21v-7M8.5 4h7l-1 6 3 3.5H6.5l3-3.5z"/>'},
 {n:"Gambar ke Prompt",h:"/gambar-ke-prompt",c:"var(--sky)",p:'<rect x="3" y="4" width="14" height="14" rx="3"/><circle cx="8" cy="9" r="1.4"/><path d="M4 16l4-4 3 3 2-2 3 3M19 3v4M17 5h4"/>'},
+{n:"Gambar ke XML AM",h:"/gambar-ke-xml",c:"#ffe28a",p:'<path d="M4 18c0-6 4-12 10-12M14 6l-4 .5M14 6l-.5 4M18 20l3-3-3-3M14 17h7"/>'},
 {n:"AM Preset Finder",err:1,c:"#cfe3ff",p:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M9 11h4M11 9v4"/>'}
 ];
 /* teks berjalan di beranda: otomatis memuat semua tool yang sudah punya link (h) di daftar T.
