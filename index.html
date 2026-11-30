@@ -252,8 +252,17 @@ footer .brand img{border-color:var(--cream)}
     pb.innerHTML=(has?ICON_CLEAR:ICON_PASTE)+(has?"Hapus":"Tempel");
     pb.setAttribute("aria-label",has?"Hapus isi kolom":"Tempel dari clipboard");
   }
+  var run=0;
+  function resetAll(){
+    run++; // batalkan permintaan yang masih berjalan
+    box.querySelectorAll("video,audio").forEach(function(m){m.pause();m.removeAttribute("src");m.load()});
+    box.hidden=true;box.textContent="";
+    url.value="";sync();say(HINT);
+    go.disabled=false;go.textContent="Cek link";
+    window.scrollTo(0,0);
+  }
   pb.addEventListener("click",function(){
-    if(url.value){url.value="";sync();url.focus();say(HINT);return}
+    if(url.value){resetAll();url.focus();return}
     if(!navigator.clipboard||!navigator.clipboard.readText){say("Browser ini tidak bisa baca clipboard. Tempel manual dengan Ctrl+V.");url.focus();return}
     navigator.clipboard.readText().then(function(t){
       t=(t||"").trim();
@@ -309,17 +318,18 @@ footer .brand img{border-color:var(--cream)}
     e.preventDefault();
     var v=url.value.trim();
     if(!v){say("Tempel linknya dulu ya.");return}
-    go.disabled=true;go.textContent="Memproses";box.hidden=true;say("Mengambil info media, tunggu sebentar.");
+    var id=++run;go.disabled=true;go.textContent="Memproses";box.hidden=true;say("Mengambil info media, tunggu sebentar.");
     fetch("/api/resolve",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:v})})
       .then(function(r){return r.json().catch(function(){return{status:"error",message:"Server tidak merespons dengan benar. Coba lagi."}})})
       .then(function(d){
+        if(id!==run)return;
         if(d.status==="error"){say(d.message||"Gagal memproses link.");return}
         if(!d.formats||!d.formats.length){say(d.warning||"Tidak ada format yang bisa diunduh.");return}
         say("Terdeteksi: "+d.platform+". Pilih format lalu tekan Unduh.");
         show(d);box.hidden=false;box.scrollIntoView({block:"start"});
       })
-      .catch(function(){say("Koneksi bermasalah. Coba lagi.")})
-      .then(function(){go.disabled=false;go.textContent="Cek link"});
+      .catch(function(){if(id===run)say("Koneksi bermasalah. Coba lagi.")})
+      .then(function(){if(id===run){go.disabled=false;go.textContent="Cek link"}});
   });
 })();
 </script>
