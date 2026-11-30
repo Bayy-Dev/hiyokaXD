@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hiyoka | Glass Card IG</title>
+<meta name="description" content="Taruh screenshot profil Instagram ke kartu kaca di tangan. Diproses di browser, tanpa unggah ke server.">
+<meta name="theme-color" content="#fef9d4">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-round-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-round-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="hiyoka">
+<meta property="og:description" content="Screenshot profil Instagram jadi kartu kaca di tangan.">
+<meta property="og:image" content="/assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.hero>div{width:100%}
+.hero .lead{max-width:34rem;margin-inline:auto}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:.6rem;max-width:36rem;margin:0 auto;padding:1.6rem 1rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);cursor:pointer;text-align:center}
+.drop:hover,.drop.over{background:#ffe28a}
+.drop[hidden],.panel[hidden]{display:none}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.dic{width:3.4rem;height:3.4rem;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--sky);color:var(--ink)}
+.dic svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop b{font:700 1.15rem var(--display)}
+.drop small{opacity:.75;font-size:.88rem;line-height:1.4}
+.panel{max-width:36rem;margin:0 auto;padding:.7rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);text-align:left}
+.prev{overflow:hidden;border-radius:20px;background:#05060f}
+.prev canvas{display:block;width:100%;height:auto;max-height:70vh;margin:0 auto;object-fit:contain;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.prev canvas:active{cursor:grabbing}
+.tip{margin-top:.6rem;font-size:.85rem;text-align:center;opacity:.75}
+.ctl{display:grid;gap:.9rem;margin-top:.9rem}
+.ctl label{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font:700 .9rem var(--display)}
+.ctl output{font:700 .9rem var(--display);padding:.05rem .6rem;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
+.ctl input[type=range]{width:100%;margin-top:.4rem;accent-color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:.9rem}
+.row .btn{flex:1 1 9rem}
+</style>
+</head>
+<body class="nofoot">
+<div class="bgfx" aria-hidden="true"><i class="o1" data-p="-.2"></i><i class="o2" data-p=".14"></i><i class="o3" data-p="-.3"></i><i class="o4" data-p=".18"></i></div>
+
+<header><div class="wrap">
+  <nav aria-label="Menu utama">
+    <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+    <ul><li><a href="/#tools">Tools</a></li><li><a href="/download">Downloader</a></li><li><a href="/#faq">Tanya jawab</a></li></ul>
+    <a class="btn blue" href="#unggah">Pilih screenshot</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="wrap hero" id="unggah">
+    <div>
+      <h1>Profil IG jadi <em>kartu kaca</em> di tangan.</h1>
+      <p class="lead">Upload screenshot profil Instagram, geser sampai pas di kartu, lalu unduh. Efek kaca dan tangannya tetap ada. Diproses di perangkatmu.</p>
+
+      <label class="drop" id="drop" for="file">
+        <span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M7 9.5h6M7 13h10"/></svg></span>
+        <b>Pilih screenshot</b>
+        <small>Ketuk di sini, seret gambar ke sini, atau tempel dengan Ctrl+V.<br>JPG, PNG, atau WebP.</small>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+
+      <div class="panel" id="panel" hidden>
+        <div class="prev"><canvas id="cv" aria-label="Pratinjau kartu kaca"></canvas></div>
+        <p class="tip">Seret untuk menggeser, scroll atau cubit untuk zoom.</p>
+        <div class="ctl">
+          <div><label for="z">Ukuran <output id="zo">100%</output></label><input id="z" type="range" min="20" max="400" value="100"></div>
+          <div><label for="r">Putar <output id="ro">0°</output></label><input id="r" type="range" min="-30" max="30" value="0"></div>
+          <div><label for="o">Transparansi kaca <output id="oo">92%</output></label><input id="o" type="range" min="40" max="100" value="92"></div>
+          <div><label for="g">Kilau <output id="go">100%</output></label><input id="g" type="range" min="0" max="200" value="100"></div>
+        </div>
+        <div class="row">
+          <a class="btn blue" id="dl" href="#" download="hiyoka-glass-card.png">Unduh PNG</a>
+          <button class="btn ghost" id="fit" type="button">Pas ke kartu</button>
+          <button class="btn ghost" id="again" type="button">Ganti screenshot</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+/* posisi kartu kaca di template (piksel gambar asli). Template baru: tambah gambar + titik sudutnya. */
+var T={src:"/assets/glass-1.jpg",tl:[60,215],tr:[650,172],bl:[98,668],r:46};
+var CW=1040,CH=800,S=2,img=new Image(),shot=null,st={x:0,y:0,s:1,r:0,o:.92,g:1};
+var cv=$("cv"),cx=cv.getContext("2d"),ready=false;
+img.onload=function(){ready=true;cv.width=img.width*S;cv.height=img.height*S;draw()};img.src=T.src;
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function mat(c){var a=(T.tr[0]-T.tl[0])/CW*S,b=(T.tr[1]-T.tl[1])/CW*S,d=(T.bl[0]-T.tl[0])/CH*S,e=(T.bl[1]-T.tl[1])/CH*S;c.setTransform(a,b,d,e,T.tl[0]*S,T.tl[1]*S)}
+function blurred(){
+  var w=cv.width,h=cv.height,a=document.createElement("canvas"),b=document.createElement("canvas");
+  a.width=Math.round(w/16);a.height=Math.round(h/16);b.width=Math.round(w/6);b.height=Math.round(h/6);
+  var ac=a.getContext("2d"),bc=b.getContext("2d");ac.imageSmoothingQuality=bc.imageSmoothingQuality="high";
+  ac.drawImage(img,0,0,a.width,a.height);bc.drawImage(a,0,0,b.width,b.height);return b}
+function draw(){
+  if(!ready)return;
+  var w=cv.width,h=cv.height,ins=26,R=T.r/ (.567);
+  cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation="source-over";
+  cx.drawImage(img,0,0,w,h);
+  /* hapus isi kartu asli: diburamkan dan digelapkan, tepi kaca asli tetap */
+  cx.save();mat(cx);rr(cx,ins,ins,CW-2*ins,CH-2*ins,R);cx.clip();cx.setTransform(1,0,0,1,0,0);
+  cx.imageSmoothingQuality="high";cx.drawImage(blurred(),0,0,w,h);
+  cx.fillStyle="rgba(8,6,28,.5)";cx.fillRect(0,0,w,h);cx.restore();
+  if(shot){
+    cx.save();mat(cx);rr(cx,ins,ins,CW-2*ins,CH-2*ins,R);cx.clip();
+    cx.globalAlpha=st.o;cx.translate(CW/2+st.x,CH/2+st.y);cx.rotate(st.r*Math.PI/180);cx.scale(st.s,st.s);
+    cx.imageSmoothingQuality="high";cx.drawImage(shot,-shot.width/2,-shot.height/2);cx.restore();
+  }
+  /* kilau kaca */
+  if(st.g>0){
+    cx.save();mat(cx);rr(cx,ins,ins,CW-2*ins,CH-2*ins,R);cx.clip();cx.globalCompositeOperation="screen";
+    var g=cx.createLinearGradient(0,0,CW,CH);
+    g.addColorStop(0,"rgba(255,255,255,"+.22*st.g+")");g.addColorStop(.4,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(190,160,255,"+.1*st.g+")");
+    cx.fillStyle=g;cx.fillRect(0,0,CW,CH);cx.restore();
+  }
+}
+var raf=0;function up(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);
+  $("zo").textContent=Math.round(st.s*100)+"%";$("ro").textContent=Math.round(st.r)+"°";$("oo").textContent=Math.round(st.o*100)+"%";$("go").textContent=Math.round(st.g*100)+"%";
+  $("z").value=st.s*100;$("r").value=st.r;$("o").value=st.o*100;$("g").value=st.g*100}
+function fit(){
+  var s=CW/shot.width;if(shot.height*s<CH)s=CH/shot.height;
+  st.s=s;st.x=0;st.y=Math.max(0,(shot.height*s-CH)/2);st.r=0;up()}
+function load(f){
+  if(!f||!/^image\//.test(f.type))return;
+  var u=URL.createObjectURL(f),i=new Image();
+  i.onload=function(){shot=i;$("drop").hidden=true;$("panel").hidden=false;fit();$("panel").scrollIntoView({behavior:"smooth",block:"start"})};i.src=u}
+$("file").onchange=function(){load(this.files[0]);this.value=""};
+var dr=$("drop");
+["dragenter","dragover"].forEach(function(e){dr.addEventListener(e,function(ev){ev.preventDefault();dr.classList.add("over")})});
+["dragleave","drop"].forEach(function(e){dr.addEventListener(e,function(ev){ev.preventDefault();dr.classList.remove("over")})});
+dr.addEventListener("drop",function(ev){load(ev.dataTransfer.files[0])});
+document.addEventListener("paste",function(ev){var it=[].slice.call(ev.clipboardData.items).filter(function(x){return /^image\//.test(x.type)})[0];if(it)load(it.getAsFile())});
+$("again").onclick=function(){$("panel").hidden=true;$("drop").hidden=false;$("unggah").scrollIntoView({behavior:"smooth"})};
+$("fit").onclick=function(){if(shot)fit()};
+$("z").oninput=function(){st.s=this.value/100;up()};$("r").oninput=function(){st.r=+this.value;up()};
+$("o").oninput=function(){st.o=this.value/100;up()};$("g").oninput=function(){st.g=this.value/100;up()};
+/* seret, scroll, dan cubit */
+var P={},d0=0,k=(Math.hypot(T.tr[0]-T.tl[0],T.tr[1]-T.tl[1])/CW);
+function unit(){return img.width/cv.getBoundingClientRect().width/k}
+cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);P[e.pointerId]=[e.clientX,e.clientY];d0=0});
+cv.addEventListener("pointermove",function(e){
+  var p=P[e.pointerId];if(!p||!shot)return;var ids=Object.keys(P);
+  if(ids.length===1){st.x+=(e.clientX-p[0])*unit();st.y+=(e.clientY-p[1])*unit()}
+  P[e.pointerId]=[e.clientX,e.clientY];
+  if(ids.length===2){var a=P[ids[0]],b=P[ids[1]],dd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0)st.s=Math.min(4,Math.max(.2,st.s*dd/d0));d0=dd}
+  up()});
+["pointerup","pointercancel"].forEach(function(n){cv.addEventListener(n,function(e){delete P[e.pointerId];d0=0})});
+cv.addEventListener("wheel",function(e){if(!shot)return;e.preventDefault();st.s=Math.min(4,Math.max(.2,st.s*Math.exp(-e.deltaY*.0015)));up()},{passive:false});
+$("dl").onclick=function(){draw();this.href=cv.toDataURL("image/png")};
+})();
+</script>
+<script src="/assets/lenis-1.3.27.min.js"></script>
+<script src="/site.js"></script>
+</body>
+</html>

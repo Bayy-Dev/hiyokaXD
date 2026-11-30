@@ -53,10 +53,11 @@ section>.wrap>h2{font-size:clamp(1.8rem,4vw,2.6rem);font-style:italic;margin-bot
 .card p{font-size:.97rem;line-height:1.55}
 a.card{background:var(--blue);color:#fff}
 #tools .card:nth-child(2){background:var(--sky)}
-#tools a.card:nth-child(2),#tools a.card:nth-child(3),#tools a.card:nth-child(5),#tools a.card:nth-child(6){color:var(--ink)}
+#tools a.card:nth-child(2),#tools a.card:nth-child(3),#tools a.card:nth-child(5),#tools a.card:nth-child(6),#tools a.card:nth-child(7){color:var(--ink)}
 #tools .card:nth-child(3){background:#ffe28a}
 #tools .card:nth-child(5){background:#cfe3ff}
 #tools .card:nth-child(6){background:var(--sky)}
+#tools .card:nth-child(7){background:#cfe3ff}
 #kenapa .card:nth-child(1){background:#ffe28a}
 #kenapa .card:nth-child(2){background:var(--sky)}
 #kenapa .card:nth-child(3){background:#cfe3ff}
