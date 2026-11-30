@@ -202,3 +202,27 @@ u();
   t.textContent=document.querySelectorAll("#tools .card").length;
   a.textContent=document.querySelectorAll("#tools .card .tag.on").length;
 })();
+
+/* dropdown tanya jawab: buka dan tutup dengan animasi tinggi */
+(function(){
+  var rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  [].slice.call(document.querySelectorAll("details")).forEach(function(d){
+    var s=d.querySelector("summary"),anim=null,target=d.open;
+    if(!s||rm||!d.animate)return;
+    s.addEventListener("click",function(e){
+      e.preventDefault();
+      var h0=d.offsetHeight,h1;
+      if(anim){anim.onfinish=anim.oncancel=null;anim.cancel();anim=null}
+      target=!target;
+      d.classList.remove("closing");
+      if(target){d.open=true;h1=d.offsetHeight}
+      else{d.open=false;h1=d.offsetHeight;d.open=true;d.classList.add("closing")}
+      d.style.overflow="hidden";
+      var a=anim=d.animate({height:[h0+"px",h1+"px"]},{duration:340,easing:"cubic-bezier(.2,.8,.2,1)"});
+      a.onfinish=function(){
+        if(!target)d.open=false;
+        d.classList.remove("closing");d.style.overflow="";anim=null;
+      };
+    });
+  });
+})();

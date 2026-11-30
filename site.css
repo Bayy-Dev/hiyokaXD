@@ -75,11 +75,14 @@ a.card{background:var(--blue);color:#fff}
 .stats b{display:block;font:700 2.3rem var(--display)}
 .stats span{font-weight:700;font-size:.95rem}
 details{border:var(--bd);border-radius:20px;background:var(--paper);box-shadow:var(--sh);padding:1rem 1.2rem;margin-bottom:.8rem}
+details{transition:background-color .3s ease}
 details[open]{background:#ffe28a}
+details.closing{background:var(--paper)}
 summary{cursor:pointer;font:700 1.05rem var(--display);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";flex:none;width:2rem;height:2rem;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--gold);font-size:1.2rem}
-details[open] summary::after{content:"\2212";background:var(--paper)}
+summary::after{content:"+";transition:transform .3s cubic-bezier(.2,.8,.2,1),background-color .3s ease;flex:none;width:2rem;height:2rem;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--gold);font-size:1.2rem}
+details[open] summary::after{transform:rotate(135deg);background:var(--paper)}
+details.closing summary::after{transform:none;background:var(--gold)}
 details p{margin-top:.6rem}
 footer{margin-top:2.5rem;padding:2rem 0;background:var(--ink);color:var(--cream);border-radius:32px 32px 0 0;font-size:.93rem}
 footer .wrap{display:flex;flex-direction:column;gap:1rem;align-items:flex-start}
