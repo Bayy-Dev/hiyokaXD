@@ -64,6 +64,7 @@ a.card{background:var(--blue);color:#fff}
 #kenapa .card:nth-child(3){background:#cfe3ff}
 .tag{align-self:flex-start;margin-top:auto;font:700 .78rem var(--display);padding:.2rem .7rem;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink)}
 .tag.on{background:var(--gold)}
+.tag.err{background:#ff8a8a}
 #tools .card,#kenapa .card{align-items:center;text-align:center;padding:1rem .5rem;border-radius:20px}
 #tools .card p{display:none}
 #kenapa .card p{font-size:.78rem;line-height:1.4}

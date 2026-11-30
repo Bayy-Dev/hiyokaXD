@@ -28,7 +28,7 @@ var T=[
 {n:"Glass Card IG",h:"/glass",c:"var(--sky)",p:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M7 9.5h6M7 13h10"/>'},
 {n:"Cari Pinterest",h:"/pinterest",c:"#ffe28a",p:'<path d="M12 21v-7M8.5 4h7l-1 6 3 3.5H6.5l3-3.5z"/>'},
 {n:"Gambar ke Prompt",h:"/gambar-ke-prompt",c:"var(--sky)",p:'<rect x="3" y="4" width="14" height="14" rx="3"/><circle cx="8" cy="9" r="1.4"/><path d="M4 16l4-4 3 3 2-2 3 3M19 3v4M17 5h4"/>'},
-{n:"AM Preset Finder",h:"/ampreset",c:"#cfe3ff",p:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M9 11h4M11 9v4"/>'}
+{n:"AM Preset Finder",err:1,c:"#cfe3ff",p:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M9 11h4M11 9v4"/>'}
 ];
 /* teks berjalan di beranda: otomatis memuat semua tool yang sudah punya link (h) di daftar T.
    Tool baru cukup ditambahkan ke T, namanya langsung muncul di sini dan di menu. */
@@ -64,7 +64,7 @@ var faq=document.getElementById("faq")?"#faq":document.getElementById("tanya-jaw
 var isHome=/^\/(index(\.html)?)?$/.test(location.pathname);
 var fan=T.map(function(t,i){
   var a=t.h?'<a class="fi" href="'+t.h+'"':'<button type="button" class="fi"';
-  a+=' role="menuitem" style="--c:'+t.c+(t.f?';--fg:'+t.f:'')+';--i:'+i+'" data-n="'+t.n+'"'+(t.h?'':' data-soon="1"')+' aria-label="'+t.n+(t.h?'':' (segera hadir)')+'">'+sv(t.p);
+  a+=' role="menuitem" style="--c:'+t.c+(t.f?';--fg:'+t.f:'')+';--i:'+i+'" data-n="'+t.n+'"'+(t.h||t.err?'':' data-soon="1"')+(t.err?' data-err="1"':'')+' aria-label="'+t.n+(t.err?' (error)':t.h?'':' (segera hadir)')+'">'+sv(t.p);
   return a+(t.h?'</a>':'</button>');
 }).join("");
 var box=document.createElement("div");
@@ -145,7 +145,7 @@ big.addEventListener("click",function(){
 document.querySelector(".fscrim").addEventListener("click",function(){setOpen(false)});
 addEventListener("keydown",function(e){if(e.key==="Escape")setOpen(false)});
 items.forEach(function(el){el.addEventListener("click",function(){
-  if(el.hasAttribute("data-soon")){say(el.getAttribute("data-n")+" segera hadir")}else{setOpen(false)}
+  if(el.hasAttribute("data-err")){alert(el.getAttribute("data-n")+" sedang bermasalah")}else if(el.hasAttribute("data-soon")){say(el.getAttribute("data-n")+" segera hadir")}else{setOpen(false)}
 })});
 nav.querySelectorAll("a.fb").forEach(function(a){a.addEventListener("click",function(e){
   setOpen(false);
