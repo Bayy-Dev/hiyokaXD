@@ -127,12 +127,10 @@ nav .btn{padding:.4rem .85rem;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
 .bgfx .o4{width:84px;height:84px}
 }
 
-/* navbar pill ngambang (hp) */
-.fnav,.fscrim,.ftoast{display:none}
-@media(max-width:719px){
+/* navbar pill ngambang: dipakai di SEMUA ukuran layar (hp, tablet, desktop) */
 header{display:none}
 html{scroll-padding-top:16px}
-.hero{padding-top:2rem}
+@media(max-width:959px){.hero{padding-top:2rem}}
 footer{padding-top:1.5rem;padding-bottom:calc(4.7rem + 14px + env(safe-area-inset-bottom,0px) + .6rem)}
 body.nofoot main{padding-bottom:calc(4.7rem + 14px + env(safe-area-inset-bottom,0px) + 1.5rem)}
 .fscrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(1,9,38,.3);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -165,8 +163,7 @@ body.nofoot main{padding-bottom:calc(4.7rem + 14px + env(safe-area-inset-bottom,
 .fopen .fi:active{transform:translate(var(--x),var(--y)) scale(.9)}
 .ftoast{display:block;position:fixed;left:50%;bottom:calc(232px + env(safe-area-inset-bottom,0px));z-index:60;transform:translate(-50%,8px);padding:.45rem 1rem;border:2px solid var(--ink);border-radius:999px;background:var(--gold);color:var(--ink);font:700 .85rem var(--display);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .ftoast.show{opacity:1;transform:translate(-50%,0)}
-}
-@media(max-width:719px) and (prefers-reduced-motion:reduce){.fnav,.fb,.fi,.big span,.fscrim,.ftoast{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.fnav,.fb,.fi,.big span,.fscrim,.ftoast{transition:none!important}}
 
 /* skeleton shimmer */
 :root{--shim:linear-gradient(90deg,#ece5bd 30%,#fffdf6 50%,#ece5bd 70%)}

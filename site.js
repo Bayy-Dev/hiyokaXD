@@ -121,7 +121,7 @@ document.addEventListener("click",function(e){
   e.preventDefault();
   var dp=function(p){return p.replace(/\/+$/,"").split("/").filter(Boolean).length};
   var back=dp(u.pathname)<dp(location.pathname),wait=0;
-  if(back&&fnavCollapse&&matchMedia("(max-width:719px)").matches&&fnavCollapse())wait=520;
+  if(back&&fnavCollapse&&fnavCollapse())wait=520;
   setTimeout(function(){
     de.classList.add("leaving");
     if(back)de.classList.add("leaving-back");
