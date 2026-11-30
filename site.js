@@ -25,6 +25,36 @@ var T=[
 {n:"Hapus Background",h:"/removebg",c:"#cfe3ff",p:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>'},
 {n:"Video ke MP3",h:"/video-ke-mp3",c:"var(--sky)",p:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'}
 ];
+/* teks berjalan di beranda: otomatis memuat semua tool yang sudah punya link (h) di daftar T.
+   Tool baru cukup ditambahkan ke T, namanya langsung muncul di sini dan di menu. */
+(function(){
+  var tk=document.querySelector(".tk");if(!tk)return;
+  var names=T.filter(function(t){return t.h}).map(function(t){return t.n.toUpperCase()});
+  if(!names.length)return;
+  var box=tk.parentNode,lastW=0,timer=0;
+  function span(k){
+    var s=document.createElement("span");
+    for(var i=0;i<k;i++)names.forEach(function(x){var b=document.createElement("b");b.textContent=x;s.appendChild(b)});
+    return s;
+  }
+  function build(){
+    lastW=window.innerWidth;
+    tk.style.animation="none";tk.innerHTML="";
+    var probe=span(1);tk.appendChild(probe);
+    var w1=Math.max(probe.getBoundingClientRect().width,1),
+        need=Math.max(1,Math.ceil((box.clientWidth||lastW)/w1));
+    tk.innerHTML="";
+    var a=span(need);tk.appendChild(a);tk.appendChild(a.cloneNode(true)); /* dua salinan sama persis: loop -50% mulus */
+    tk.style.animation="";
+    tk.style.animationDuration=Math.max(12,a.getBoundingClientRect().width/55)+"s"; /* kecepatan tetap ±55px/detik */
+  }
+  build();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(build);
+  addEventListener("resize",function(){
+    clearTimeout(timer);
+    timer=setTimeout(function(){if(window.innerWidth!==lastW)build()},250);
+  });
+})();
 var faq=document.getElementById("faq")?"#faq":document.getElementById("tanya-jawab")?"#tanya-jawab":"/#faq";
 var isHome=/^\/(index(\.html)?)?$/.test(location.pathname);
 var fan=T.map(function(t,i){
