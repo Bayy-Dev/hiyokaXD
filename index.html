@@ -21,7 +21,13 @@
 :root{color-scheme:dark;--abyss:#010926;--navy:#001052;--blue:#126ee8;--cyan:#2bb5ff;--sky:#8bd0f1;--ice:#fdfaf8;--gold:#ffd45c;--mute:rgba(226,240,255,.74);--glass:rgba(12,34,110,.42);--edge:rgba(139,208,241,.28);--display:"Chakra Petch","Trebuchet MS",system-ui,sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:96px;background:var(--abyss)}
-body{font:400 1.0625rem/1.65 var(--body);color:var(--ice);overflow-x:hidden}
+body{font:400 1.0625rem/1.65 var(--body);color:var(--ice);overflow-x:hidden;position:relative}
+.bgfx{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.bgfx i{position:absolute;border-radius:50%;will-change:transform}
+.bgfx .o1{top:6%;right:-14%;width:420px;height:420px;background:radial-gradient(circle,rgba(43,181,255,.40),transparent 65%)}
+.bgfx .o2{top:34%;left:-18%;width:480px;height:480px;background:radial-gradient(circle,rgba(18,110,232,.42),transparent 65%)}
+.bgfx .o3{top:58%;right:2%;width:320px;height:320px;background:radial-gradient(circle,rgba(255,212,92,.20),transparent 65%)}
+.bgfx .o4{top:82%;left:6%;width:380px;height:380px;background:radial-gradient(circle,rgba(43,181,255,.32),transparent 65%)}
 body::before{content:"";position:fixed;inset:-12% 0;z-index:-1;pointer-events:none;will-change:transform;transform:translate3d(0,calc(var(--py,0)*-.06px),0);background:radial-gradient(900px 620px at 82% 8%,rgba(18,110,232,.38),transparent 62%),radial-gradient(700px 520px at 4% 55%,rgba(1,44,162,.40),transparent 60%),linear-gradient(rgba(139,208,241,.055) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,rgba(139,208,241,.055) 1px,transparent 1px) 0 0/56px 56px}
 h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.1}
 a{color:inherit}
@@ -49,8 +55,6 @@ nav .btn{margin-left:auto;padding:.5rem 1rem;font-size:.92rem}
 .art::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(43,181,255,.55);animation:spin 24s linear infinite}
 .art::after{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(circle,rgba(43,181,255,.35),transparent 65%);animation:pulse 3.5s ease-in-out infinite;z-index:-1}
 .art,.hero>div:first-child{will-change:transform}
-.art{transform:translate3d(0,calc(var(--py,0)*.1px),0)}
-.hero>div:first-child{transform:translate3d(0,calc(var(--py,0)*-.04px),0)}
 .sp{position:absolute;color:var(--gold);font-size:1.6rem;line-height:1;animation:twinkle 2.6s ease-in-out infinite}
 .sp.a{top:2%;left:6%}.sp.b{top:18%;right:0;font-size:1.1rem;color:var(--sky);animation-delay:.8s}.sp.c{bottom:4%;right:10%;color:#fff;animation-delay:1.5s}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -98,6 +102,7 @@ footer small{opacity:.8}
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"><i class="o1" data-p="-.2"></i><i class="o2" data-p=".14"></i><i class="o3" data-p="-.3"></i><i class="o4" data-p=".18"></i></div>
 <header><div class="wrap">
   <nav aria-label="Menu utama">
     <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
@@ -174,7 +179,9 @@ els.forEach(function(e){e.classList.add("rv")});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){var t=x.target;if(x.isIntersecting){t.classList.add("in")}else if(x.boundingClientRect.top>0){t.classList.remove("in")}})},{threshold:.1,rootMargin:"0px 0px -6% 0px"});
 els.forEach(function(e){io.observe(e)});
 var tick=false;
-function u(){de.style.setProperty("--py",Math.min(window.scrollY,1400));tick=false}
+document.querySelector(".art").setAttribute("data-p",".2");document.querySelector(".hero>div:first-child").setAttribute("data-p","-.08");
+var ps=[].slice.call(document.querySelectorAll("[data-p]"));
+function u(){var y=window.scrollY;de.style.setProperty("--py",Math.min(y,1400));for(var i=0;i<ps.length;i++){ps[i].style.transform="translate3d(0,"+(y*ps[i].getAttribute("data-p")).toFixed(1)+"px,0)"}tick=false}
 addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(u)}},{passive:true});
 u();
 })();
