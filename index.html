@@ -56,7 +56,8 @@ nav .btn{margin-left:auto;padding:.5rem 1rem;font-size:.92rem;box-shadow:3px 3px
 .art img{width:78%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid var(--ink)}
 .art::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px dashed var(--ink);animation:spin 28s linear infinite}
 .art::after{content:"";position:absolute;inset:15% 5% 5% 15%;border-radius:50%;background:var(--gold);border:var(--bd);z-index:-1}
-.sp{position:absolute;color:var(--blue);font-size:1.7rem;line-height:1;-webkit-text-stroke:1.5px var(--ink);animation:twinkle 2.6s ease-in-out infinite}
+.sp{position:absolute;color:var(--blue);font-size:1.9rem;line-height:1;animation:twinkle 2.6s ease-in-out infinite}
+.sp svg{display:block;width:1em;height:1em;fill:currentColor;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .sp.a{top:0;left:4%}.sp.b{top:16%;right:-2%;font-size:1.2rem;color:var(--cyan);animation-delay:.8s}.sp.c{bottom:2%;left:8%;color:var(--gold);animation-delay:1.5s}
 .art,.hero>div:first-child{will-change:transform}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -64,14 +65,17 @@ nav .btn{margin-left:auto;padding:.5rem 1rem;font-size:.92rem;box-shadow:3px 3px
 @keyframes mq{to{transform:translateX(-50%)}}
 .tick{overflow:hidden;border:var(--bd);border-radius:999px;background:var(--ink);color:var(--gold);transform:rotate(-1.2deg);box-shadow:var(--sh);margin-bottom:.5rem}
 .tk{display:flex;width:max-content;animation:mq 30s linear infinite}
-.tk span{padding:.65rem 0;font:700 1rem var(--display);letter-spacing:.06em;white-space:pre}
+.tk span{display:flex;align-items:center;padding:.65rem 0;font:700 1rem var(--display);letter-spacing:.06em}
+.tk b{font-weight:700;white-space:nowrap}
+.tk b::after{content:"";display:inline-block;width:.55rem;height:.55rem;margin:0 1.2rem;border-radius:50%;background:var(--gold);vertical-align:middle}
 section{padding:2rem 0}
 section>.wrap>h2{font-size:clamp(1.8rem,4vw,2.6rem);font-style:italic;margin-bottom:.5rem}
 .sub{color:#1d2c5e;margin-bottom:1.5rem;max-width:36rem}
 .sub:empty{display:none}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
 .card{position:relative;display:flex;flex-direction:column;gap:.5rem;padding:1.4rem;border:var(--bd);border-radius:24px;background:var(--paper);box-shadow:var(--sh);text-decoration:none;transition:transform .15s,box-shadow .15s}
-.card .ic{font-size:1.8rem;line-height:1}
+.card .ic{width:2.8rem;height:2.8rem;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);flex:none}
+.ic svg{width:1.45rem;height:1.45rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .card h3{font-size:1.25rem}
 .card p{font-size:.97rem;line-height:1.55}
 a.card{background:var(--blue);color:#fff}
@@ -138,21 +142,21 @@ footer small{opacity:.8}
       <p>Hiyoka mengumpulkan tools yang sering dipakai di satu tempat. Buka lewat browser, langsung jalan, tanpa daftar akun.</p>
       <div class="cta"><a class="btn" href="/download">Coba Downloader</a><a class="btn ghost" href="#tools">Lihat semua tools</a></div>
     </div>
-    <div class="art"><img src="/assets/icon-round-512.png" alt="Logo hiyoka" width="300" height="300"><span class="sp a">✦</span><span class="sp b">✦</span><span class="sp c">✦</span></div>
+    <div class="art"><img src="/assets/icon-round-512.png" alt="Logo hiyoka" width="300" height="300"><span class="sp a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.8 5.2 4.8 9.2 10 10-5.2.8-9.2 4.8-10 10-.8-5.2-4.8-9.2-10-10 5.2-.8 9.2-4.8 10-10z"/></svg></span><span class="sp b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.8 5.2 4.8 9.2 10 10-5.2.8-9.2 4.8-10 10-.8-5.2-4.8-9.2-10-10 5.2-.8 9.2-4.8 10-10z"/></svg></span><span class="sp c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.8 5.2 4.8 9.2 10 10-5.2.8-9.2 4.8-10 10-.8-5.2-4.8-9.2-10-10 5.2-.8 9.2-4.8 10-10z"/></svg></span></div>
   </div>
 
-  <div class="wrap"><div class="tick" aria-hidden="true"><div class="tk"><span>TIKTOK ✦ YOUTUBE ✦ INSTAGRAM ✦ SPOTIFY ✦ SOUNDCLOUD ✦ PINTEREST ✦ TWITCH ✦ BILIBILI ✦ THREADS ✦ REDDIT ✦ </span><span>TIKTOK ✦ YOUTUBE ✦ INSTAGRAM ✦ SPOTIFY ✦ SOUNDCLOUD ✦ PINTEREST ✦ TWITCH ✦ BILIBILI ✦ THREADS ✦ REDDIT ✦ </span></div></div></div>
+  <div class="wrap"><div class="tick" aria-hidden="true"><div class="tk"><span><b>TIKTOK</b><b>YOUTUBE</b><b>INSTAGRAM</b><b>SPOTIFY</b><b>SOUNDCLOUD</b><b>PINTEREST</b><b>TWITCH</b><b>BILIBILI</b><b>THREADS</b><b>REDDIT</b></span><span><b>TIKTOK</b><b>YOUTUBE</b><b>INSTAGRAM</b><b>SPOTIFY</b><b>SOUNDCLOUD</b><b>PINTEREST</b><b>TWITCH</b><b>BILIBILI</b><b>THREADS</b><b>REDDIT</b></span></div></div></div>
 
   <section id="tools"><div class="wrap">
     <h2>Semua tools</h2>
     <p class="sub">Satu sudah siap dipakai, sisanya sedang disiapkan.</p>
     <div class="grid">
-      <a class="card" href="/download"><span class="ic">⬇️</span><h3>AIO Downloader</h3><p>Unduh video, musik, dan foto dari 26 platform. Tempel link, pilih format, simpan.</p><span class="tag on">Aktif</span></a>
-      <div class="card"><span class="ic">🖼️</span><h3>Upscaler HD</h3><p>Perbesar dan pertajam foto buram jadi lebih jernih.</p><span class="tag">Segera hadir</span></div>
-      <div class="card"><span class="ic">🔳</span><h3>Pembuat QR Code</h3><p>Ubah link atau teks jadi QR code siap unduh.</p><span class="tag">Segera hadir</span></div>
-      <div class="card"><span class="ic">🗜️</span><h3>Kompres Gambar</h3><p>Kecilkan ukuran gambar tanpa terlalu menurunkan kualitas.</p><span class="tag">Segera hadir</span></div>
-      <div class="card"><span class="ic">✂️</span><h3>Hapus Background</h3><p>Hilangkan latar foto dalam sekali klik.</p><span class="tag">Segera hadir</span></div>
-      <div class="card"><span class="ic">🎵</span><h3>Video ke MP3</h3><p>Ambil audio dari video dan simpan sebagai MP3.</p><span class="tag">Segera hadir</span></div>
+      <a class="card" href="/download"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></span><h3>AIO Downloader</h3><p>Unduh video, musik, dan foto dari 26 platform. Tempel link, pilih format, simpan.</p><span class="tag on">Aktif</span></a>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 18l5-5 3.5 3.5 2.5-2.5 4 4"/></svg></span><h3>Upscaler HD</h3><p>Perbesar dan pertajam foto buram jadi lebih jernih.</p><span class="tag">Segera hadir</span></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2.5"/><rect x="14" y="4" width="6" height="6" rx="2.5"/><rect x="4" y="14" width="6" height="6" rx="2.5"/><path d="M14 14h2.5M19.5 14v2.5M14 19.5h2.5M19.5 19.5h.5"/></svg></span><h3>Pembuat QR Code</h3><p>Ubah link atau teks jadi QR code siap unduh.</p><span class="tag">Segera hadir</span></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></span><h3>Kompres Gambar</h3><p>Kecilkan ukuran gambar tanpa terlalu menurunkan kualitas.</p><span class="tag">Segera hadir</span></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/></svg></span><h3>Hapus Background</h3><p>Hilangkan latar foto dalam sekali klik.</p><span class="tag">Segera hadir</span></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><h3>Video ke MP3</h3><p>Ambil audio dari video dan simpan sebagai MP3.</p><span class="tag">Segera hadir</span></div>
     </div>
   </div></section>
 
@@ -160,9 +164,9 @@ footer small{opacity:.8}
     <h2>Kenapa hiyoka</h2>
     <p class="sub">Dibuat supaya simpel dipakai dari HP maupun laptop.</p>
     <div class="grid">
-      <div class="card"><span class="ic">🆓</span><h3>Gratis</h3><p>Semua tools yang tersedia bisa dipakai tanpa bayar.</p></div>
-      <div class="card"><span class="ic">🚫</span><h3>Tanpa login</h3><p>Tidak perlu bikin akun. Buka, pakai, selesai.</p></div>
-      <div class="card"><span class="ic">🌐</span><h3>Tanpa install</h3><p>Jalan langsung di browser, tidak perlu pasang aplikasi.</p></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V5a1.5 1.5 0 0 1 1.5-1.5h7.5l8 8a1.5 1.5 0 0 1 0 2.1l-6.8 6.8a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.3"/></svg></span><h3>Gratis</h3><p>Semua tools yang tersedia bisa dipakai tanpa bayar.</p></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6M4 4l16 16"/></svg></span><h3>Tanpa login</h3><p>Tidak perlu bikin akun. Buka, pakai, selesai.</p></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.5 3 13.5 0 17M12 3.5c-3 3.5-3 13.5 0 17"/></svg></span><h3>Tanpa install</h3><p>Jalan langsung di browser, tidak perlu pasang aplikasi.</p></div>
     </div>
   </div></section>
 
