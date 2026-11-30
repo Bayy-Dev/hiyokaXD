@@ -32,7 +32,6 @@ export default async function handler(req, res) {
           validUntil: Date.now() + 10 * 60 * 1000,
         };
       },
-      onUploadCompleted: async () => {},
     });
     return res.status(200).json(out);
   } catch (e) {
