@@ -100,6 +100,20 @@ nav .btn{padding:.55rem 1.2rem}
 .step b{display:grid;place-items:center;width:3.2rem;height:3.2rem;border:var(--line);border-radius:50%;background:var(--blue);color:#fff;font:800 1.5rem var(--display);margin-bottom:1rem}
 .step h3{font-size:1.5rem;margin-bottom:.4rem}
 
+/* hasil */
+.result{padding:0 0 6.5rem;scroll-margin-top:96px}
+.rcard{display:grid;grid-template-columns:240px 1fr;gap:1.8rem;background:var(--paper);border:var(--line);border-radius:44px;box-shadow:var(--sh);padding:1.6rem}
+.rpic{aspect-ratio:9/16;max-height:420px;border:var(--line);border-radius:30px;background:var(--sky);overflow:hidden}
+.rpic img{width:100%;height:100%;object-fit:cover;display:block}
+.rinfo h2{font-size:clamp(1.3rem,2.6vw,1.9rem);overflow-wrap:anywhere;line-height:1.15}
+.rmeta{margin:.5rem 0 1.2rem;color:#2c3c82}
+.opts{display:grid;gap:.6rem;margin-bottom:1.4rem}
+.opt{display:flex;gap:.8rem;align-items:center;padding:.7rem 1.1rem;border:var(--line);border-radius:26px;cursor:pointer;background:#fff;font-weight:700}
+.opt:has(input:checked){background:var(--ink);color:#fff}
+.opt input{accent-color:var(--gold);width:1.1rem;height:1.1rem;flex:none}
+.opt small{display:block;font-weight:400;opacity:.85}
+.btn:disabled{opacity:.6;cursor:progress}
+
 /* faq */
 .faq{padding:3rem 0 6rem}
 .faq .list{display:grid;gap:1rem;max-width:46rem}
@@ -121,7 +135,7 @@ footer .brand img{border-color:var(--cream)}
   .badge{max-width:320px;order:-1}
   .steps{grid-template-columns:1fr}.step:nth-child(2){transform:none}
 }
-@media(max-width:640px){nav ul{display:none}nav .btn{margin-left:auto}.grab{flex-direction:column;border-radius:34px}.grab input{padding:.7rem 1rem}}
+@media(max-width:640px){.rcard{grid-template-columns:1fr}.rpic{aspect-ratio:16/10}nav ul{display:none}nav .btn{margin-left:auto}.grab{flex-direction:column;border-radius:34px}.grab input{padding:.7rem 1rem}}
 @media(prefers-reduced-motion:reduce){.orbit{animation:none}html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
@@ -149,9 +163,9 @@ footer .brand img{border-color:var(--cream)}
       <p class="lead">Tempel link dari platform favoritmu, pilih format, lalu simpan. Tanpa install aplikasi.</p>
       <form class="grab" id="grab" autocomplete="off">
         <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" aria-label="Link media">
-        <button class="btn" type="submit">Unduh</button>
+        <button class="btn" id="go" type="submit">Cek link</button>
       </form>
-      <span class="note" id="msg" role="status">Segera hadir, mesin unduhnya masih dikerjakan.</span>
+      <span class="note" id="msg" role="status">Tempel link, lalu tekan Cek link.</span>
     </div>
     <div class="badge">
       <svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/></svg>
@@ -161,6 +175,8 @@ footer .brand img{border-color:var(--cream)}
       <svg class="spark s s3" aria-hidden="true"><use href="#sp"/></svg>
     </div>
   </section>
+
+  <section class="wrap result" id="hasil" hidden aria-live="polite"></section>
 
   <section class="platforms" id="platform">
     <svg class="wave" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true" style="margin-top:-5.4rem;margin-bottom:2rem"><path d="M0 24Q90 0 180 24T360 24T540 24T720 24T900 24T1080 24T1260 24T1440 24V46H0Z" fill="#126ee8"/><path d="M0 24Q90 0 180 24T360 24T540 24T720 24T900 24T1080 24T1260 24T1440 24" fill="none" stroke="#001052" stroke-width="3"/></svg>
@@ -194,7 +210,7 @@ footer .brand img{border-color:var(--cream)}
     <div class="list">
       <details><summary>Platform apa saja yang didukung?</summary><p>TikTok, YouTube, Instagram, X, Facebook, Spotify, Pinterest, dan 19 platform lainnya. Daftar lengkapnya ada di bagian Platform.</p></details>
       <details><summary>Perlu install aplikasi?</summary><p>Tidak. Hiyoka jalan di browser, di HP maupun komputer.</p></details>
-      <details><summary>Kenapa tombol Unduh belum bisa dipakai?</summary><p>Tampilan webnya sudah jadi, sedangkan mesin pengunduhnya masih dalam pengerjaan. Begitu siap, kolom di atas langsung aktif.</p></details>
+      <details><summary>Kenapa unduhannya gagal?</summary><p>Biasanya karena konten bersifat privat atau sudah dihapus, linknya salah, atau server sedang ramai. Cek ulang linknya, lalu coba lagi beberapa saat kemudian.</p></details>
       <details><summary>Boleh unduh konten siapa saja?</summary><p>Pakai untuk konten milikmu atau konten yang kreatornya mengizinkan. Hak cipta tetap milik pembuatnya.</p></details>
     </div>
   </section>
@@ -209,12 +225,45 @@ footer .brand img{border-color:var(--cream)}
 
 <script>
 (function(){
-  var form=document.getElementById("grab"),url=document.getElementById("url"),msg=document.getElementById("msg");
+  var $=function(i){return document.getElementById(i)},form=$("grab"),url=$("url"),msg=$("msg"),box=$("hasil"),go=$("go");
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function say(t){msg.textContent=t}
+  var STAT=[["views","tayangan"],["likes","suka"],["comments","komentar"],["shares","bagikan"]];
+  function show(d){
+    box.textContent="";
+    var card=el("div","rcard"),pic=el("div","rpic"),info=el("div","rinfo"),sel=d.formats[0].t;
+    if(d.thumbnail){var im=el("img");im.src="/api/dl?t="+d.thumbnail;im.alt="";pic.appendChild(im)}
+    var meta=[d.author,d.duration&&"durasi "+d.duration].concat(STAT.map(function(s){return d.stats&&d.stats[s[0]]?d.stats[s[0]]+" "+s[1]:null})).filter(Boolean).join(", ");
+    info.appendChild(el("h2",null,d.title||"Tanpa judul"));
+    info.appendChild(el("p","rmeta",meta));
+    var opts=el("div","opts");
+    d.formats.forEach(function(f,i){
+      var lab=el("label","opt"),r=el("input");r.type="radio";r.name="fmt";r.checked=i===0;
+      r.addEventListener("change",function(){sel=f.t});
+      var txt=el("span",null,f.label||f.id);
+      var sub=[f.quality,f.preview?"pratinjau 30 detik":null].filter(Boolean).join(", ");
+      if(sub)txt.appendChild(el("small",null,sub));
+      lab.appendChild(r);lab.appendChild(txt);opts.appendChild(lab);
+    });
+    var dl=el("button","btn blue","Unduh");dl.type="button";
+    dl.addEventListener("click",function(){window.location.href="/api/dl?t="+sel});
+    info.appendChild(opts);info.appendChild(dl);card.appendChild(pic);card.appendChild(info);box.appendChild(card);
+  }
   form.addEventListener("submit",function(e){
     e.preventDefault();
-    msg.textContent=url.value.trim()
-      ?"Link diterima, tapi mesin unduhnya belum aktif."
-      :"Tempel linknya dulu ya.";
+    var v=url.value.trim();
+    if(!v){say("Tempel linknya dulu ya.");return}
+    go.disabled=true;go.textContent="Memproses";box.hidden=true;say("Mengambil info media, tunggu sebentar.");
+    fetch("/api/resolve",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:v})})
+      .then(function(r){return r.json().catch(function(){return{status:"error",message:"Server tidak merespons dengan benar. Coba lagi."}})})
+      .then(function(d){
+        if(d.status==="error"){say(d.message||"Gagal memproses link.");return}
+        if(!d.formats||!d.formats.length){say(d.warning||"Tidak ada format yang bisa diunduh.");return}
+        say("Terdeteksi: "+d.platform+". Pilih format lalu tekan Unduh.");
+        show(d);box.hidden=false;box.scrollIntoView({block:"start"});
+      })
+      .catch(function(){say("Koneksi bermasalah. Coba lagi.")})
+      .then(function(){go.disabled=false;go.textContent="Cek link"});
   });
 })();
 </script>

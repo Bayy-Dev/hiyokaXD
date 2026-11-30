@@ -1,0 +1,43 @@
+import { scrape } from "../lib/omdown.js";
+import { seal } from "../lib/token.js";
+
+// Pembatas sederhana per instance (best effort; tanpa penyimpanan bersama).
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < 60000);
+  list.push(now); hits.set(ip, list);
+  return list.length > 8;
+}
+const MESSAGES = {
+  INVALID_URL: "Link tidak valid. Pastikan diawali https://",
+  UNSUPPORTED_PLATFORM: "Link ini dari platform yang belum didukung.",
+  RATE_LIMITED: "Server sumber sedang sibuk. Coba lagi beberapa saat lagi.",
+  ACCESS_DENIED: "Sumber menolak permintaan. Coba lagi nanti.",
+  CONTENT_UNAVAILABLE: "Konten ini privat atau sudah dihapus.",
+  TIMEOUT: "Sumber terlalu lama merespons. Coba lagi.",
+};
+
+export default async function handler(req, res) {
+  res.setHeader("cache-control", "no-store");
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+  if (limited(ip)) return res.status(429).json({ status: "error", message: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." });
+
+  const input = req.method === "POST" ? req.body?.url : req.query?.url;
+  const r = await scrape(typeof input === "string" ? input : "");
+  if (r.status === "error") {
+    const bad = r.error.code === "INVALID_URL" || r.error.code === "UNSUPPORTED_PLATFORM";
+    return res.status(bad ? 400 : 502).json({ status: "error", code: r.error.code, message: MESSAGES[r.error.code] || "Gagal memproses link. Coba lagi." });
+  }
+
+  const cookie = [...r.session.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
+  const mk = (url, filename, inline) => (url ? seal({ url, cookie, filename, inline: !!inline, referer: r.download.referer }) : null);
+  const formats = r.formats.filter((f) => !f.is_archive && f.download_url).slice(0, 40).map((f) => ({
+    id: f.id, label: f.label, kind: f.kind, quality: f.quality, ext: f.ext, preview: f.is_preview, t: mk(f.download_url, f.filename),
+  }));
+  res.status(200).json({
+    status: r.status, platform: r.platform_name, category: r.platform_category,
+    title: r.content.title, author: r.author.name, duration: r.content.duration_label,
+    stats: r.statistics.formatted, thumbnail: mk(r.thumbnail.url, "thumbnail", true), formats,
+    warning: formats.length ? null : "Tidak ada format yang bisa diunduh dari link ini.",
+  });
+}
