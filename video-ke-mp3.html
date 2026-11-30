@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hiyoka | Video ke MP3</title>
+<meta name="description" content="Ambil audio dari video dan simpan sebagai MP3. Diproses langsung di browser, file tidak diunggah ke server.">
+<meta name="theme-color" content="#fef9d4">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-round-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-round-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="hiyoka">
+<meta property="og:description" content="Ambil audio dari video dan simpan sebagai MP3.">
+<meta property="og:image" content="/assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.hero>div{width:100%}
+.hero .lead{max-width:34rem;margin-inline:auto}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:.6rem;max-width:36rem;margin:0 auto;padding:1.6rem 1rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);text-align:center;cursor:pointer;transition:background .15s,transform .15s}
+.drop:hover,.drop.over{background:#ffe28a}
+.drop:focus-within{box-shadow:6px 6px 0 var(--blue)}
+.drop[hidden],.panel[hidden],.out[hidden],.note[hidden]{display:none}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.dic{width:3.4rem;height:3.4rem;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--sky);color:var(--ink)}
+.dic svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop b{font:700 1.15rem var(--display)}
+.drop small{opacity:.75;font-size:.88rem;line-height:1.4}
+.panel,.out{max-width:36rem;margin:0 auto;padding:.7rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.prev{position:relative;overflow:hidden;border-radius:20px;background:var(--cream)}
+.prev video{display:block;width:100%;max-height:50vh;min-height:3.2rem;background:#000;border-radius:20px}
+.prev.working::after{content:"";position:absolute;inset:0;background:var(--shim) 0 0/200% 100%;animation:shimmer 1.2s linear infinite;opacity:.6;pointer-events:none}
+.meta{margin-top:.6rem;font-size:.9rem;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:.8rem}
+.row .btn{flex:1 1 9rem}
+.row .btn:disabled{opacity:.6;cursor:not-allowed}
+.res{display:flex;align-items:center;gap:.8rem;padding:.9rem 1rem;border-radius:20px;background:var(--cream)}
+.res .dic{flex:none;width:3rem;height:3rem;background:var(--gold)}
+.res .dic svg{width:1.4rem;height:1.4rem}
+.res div{min-width:0;text-align:left}
+.res b{display:block;font:700 1rem var(--display);overflow-wrap:anywhere}
+.res small{opacity:.75;font-size:.85rem}
+.out audio{display:block;width:100%;margin-top:.7rem}
+#msg{margin-top:1rem}
+@media(prefers-reduced-motion:reduce){.prev.working::after{animation:none}}
+</style>
+</head>
+<body class="nofoot">
+<div class="bgfx" aria-hidden="true"><i class="o1" data-p="-.2"></i><i class="o2" data-p=".14"></i><i class="o3" data-p="-.3"></i><i class="o4" data-p=".18"></i></div>
+
+<header><div class="wrap">
+  <nav aria-label="Menu utama">
+    <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+    <ul><li><a href="/#tools">Tools</a></li><li><a href="/download">Downloader</a></li><li><a href="/#faq">Tanya jawab</a></li></ul>
+    <a class="btn blue" href="#unggah">Pilih video</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="wrap hero" id="unggah">
+    <div>
+      <h1>Video jadi <em>MP3</em> sekali klik.</h1>
+      <p class="lead">Pilih video, tunggu sebentar, lalu unduh audionya sebagai MP3. Diproses di perangkatmu, file tidak diunggah ke server.</p>
+
+      <label class="drop" id="drop" for="file">
+        <span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+        <b>Pilih video</b>
+        <small>Ketuk di sini, seret file ke sini, atau tempel dengan Ctrl+V.<br>MP4, MOV, WebM, atau file audio. Maksimal 200 MB dan 20 menit.</small>
+        <input id="file" type="file" accept="video/*,audio/*,.mp4,.mov,.webm,.mkv,.m4a,.mp3,.ogg,.opus,.wav,.aac">
+      </label>
+
+      <div class="panel" id="panel" hidden>
+        <div class="prev" id="prev"><video id="pv" controls playsinline preload="metadata"></video></div>
+        <p class="meta" id="meta"></p>
+        <div class="row">
+          <button class="btn" id="go" type="button">Jadikan MP3</button>
+          <button class="btn ghost" id="again" type="button">Ganti file</button>
+        </div>
+      </div>
+
+      <div class="out" id="out" hidden aria-live="polite">
+        <div class="res">
+          <span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+          <div><b id="rname">audio.mp3</b><small id="rinfo"></small></div>
+        </div>
+        <audio id="au" controls preload="metadata"></audio>
+        <div class="row">
+          <a class="btn blue" id="dl" href="#">Unduh MP3</a>
+          <button class="btn ghost" id="more" type="button">File lain</button>
+        </div>
+      </div>
+
+      <span class="note" id="msg" role="status" hidden></span>
+    </div>
+  </section>
+
+</main>
+
+<script src="/assets/lame-1.2.1.min.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var drop=$("drop"),file=$("file"),panel=$("panel"),prev=$("prev"),pv=$("pv"),meta=$("meta"),go=$("go"),again=$("again"),
+      msg=$("msg"),out=$("out"),au=$("au"),dl=$("dl"),more=$("more"),rname=$("rname"),rinfo=$("rinfo");
+  var MAX_BYTES=200*1048576,MAX_SEC=20*60,KBPS=192,RATES=[8000,11025,12000,16000,22050,24000,32000,44100,48000];
+  var cur=null,resUrl=null,busy=false;
+
+  var metaTxt="";
+  function say(t,b){
+    msg.classList.remove("busy");
+    if(b){msg.hidden=true;msg.textContent="";meta.textContent=t;return}
+    meta.textContent=metaTxt;
+    msg.hidden=!t;msg.textContent=t||"";
+  }
+  function size(n){return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+  function clock(s){s=Math.round(s);var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
+  function free(){
+    if(cur&&cur.url)URL.revokeObjectURL(cur.url);cur=null;
+    if(resUrl){URL.revokeObjectURL(resUrl);resUrl=null}
+  }
+  function tick(){return new Promise(function(r){setTimeout(r,0)})}
+
+  function pick(f){
+    if(!f||busy)return;
+    if(f.size>MAX_BYTES){say("File terlalu besar. Maksimal 200 MB.");return}
+    if(!f.size){say("File kosong. Pilih file lain.");return}
+    var url=URL.createObjectURL(f),probe=document.createElement("video"),done=false;
+    function ok(dur){
+      if(done)return;done=true;clearTimeout(t);
+      if(dur&&dur>MAX_SEC){URL.revokeObjectURL(url);say("Durasi terlalu panjang. Maksimal 20 menit.");return}
+      free();cur={file:f,url:url,dur:dur||0};
+      pv.src=url;
+      metaTxt=(f.name||"file")+" \u00B7 "+(dur?clock(dur)+" \u00B7 ":"")+size(f.size);meta.textContent=metaTxt;
+      drop.hidden=true;out.hidden=true;panel.hidden=false;go.disabled=false;say("");
+    }
+    // Durasi dibaca dari metadata; kalau format tidak bisa dibaca elemen video, tetap lanjut (decode yang menentukan).
+    var t=setTimeout(function(){ok(0)},4000);
+    probe.preload="metadata";
+    probe.onloadedmetadata=function(){ok(isFinite(probe.duration)?probe.duration:0)};
+    probe.onerror=function(){ok(0)};
+    probe.src=url;
+  }
+
+  // Float32 [-1,1] -> Int16
+  function toI16(a,from,to){
+    var o=new Int16Array(to-from);
+    for(var i=from,k=0;i<to;i++,k++){var v=a[i];v=v<-1?-1:v>1?1:v;o[k]=v<0?v*32768:v*32767}
+    return o;
+  }
+
+  async function decode(buf){
+    var Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)throw new Error("Browser ini belum mendukung konversi audio. Coba Chrome, Edge, Firefox, atau Safari terbaru.");
+    var ctx;
+    try{ctx=new Ctx({sampleRate:44100})}catch(_){ctx=new Ctx()}
+    try{
+      // Safari lama hanya mendukung versi callback
+      return await new Promise(function(ok,no){
+        var p=ctx.decodeAudioData(buf,ok,no);
+        if(p&&p.then)p.then(ok,no);
+      });
+    }finally{try{ctx.close()}catch(_){}}
+  }
+
+  async function resample(ab,rate){
+    var Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    var oc=new Off(2,Math.ceil(ab.length*rate/ab.sampleRate),rate),src=oc.createBufferSource();
+    src.buffer=ab;src.connect(oc.destination);src.start();
+    return await oc.startRendering();
+  }
+
+  // Sama seperti command .toaudio di bot: stereo, 44,1 kHz, 192 kbps.
+  async function encode(ab,onp){
+    if(RATES.indexOf(ab.sampleRate)<0)ab=await resample(ab,44100);
+    var L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L,n=ab.length;
+    var enc=new lamejs.Mp3Encoder(2,ab.sampleRate,KBPS),parts=[],BLOCK=1152*10,last=0;
+    for(var i=0;i<n;i+=BLOCK){
+      var e=Math.min(n,i+BLOCK),b=enc.encodeBuffer(toI16(L,i,e),toI16(R,i,e));
+      if(b.length)parts.push(new Uint8Array(b));
+      if(Date.now()-last>120){last=Date.now();onp(i/n);await tick()}
+    }
+    var f=enc.flush();if(f.length)parts.push(new Uint8Array(f));
+    return {blob:new Blob(parts,{type:"audio/mpeg"}),dur:n/ab.sampleRate};
+  }
+
+  function why(e){
+    var m=e&&e.message||"";
+    if(e&&e.name==="EncodingError"||/decode|encod|unable|not supported/i.test(m)&&!/Browser ini/.test(m))
+      return "Audio dari file ini tidak bisa dibaca browser. Pastikan videonya punya suara, atau coba format MP4, MOV, atau WebM.";
+    if(e instanceof RangeError||/memory|allocation/i.test(m))
+      return "Memori perangkat tidak cukup untuk file ini. Coba file yang lebih pendek.";
+    return m||"Terjadi kesalahan. Coba lagi.";
+  }
+
+  function baseName(n){return (n||"audio").replace(/\.[^.]+$/,"").replace(/[\\\/:*?"<>|]+/g," ").trim().slice(0,80)||"audio"}
+
+  async function run(){
+    if(!cur||busy)return;
+    busy=true;go.disabled=true;again.disabled=true;go.classList.add("busy");prev.classList.add("working");
+    try{
+      try{pv.pause()}catch(_){}
+      say("Membaca file...",true);await tick();
+      var buf=await cur.file.arrayBuffer();
+      say("Mengekstrak audio...",true);await tick();
+      var ab=await decode(buf);buf=null;
+      if(ab.duration>MAX_SEC+5)throw new Error("Durasi terlalu panjang. Maksimal 20 menit.");
+      var r=await encode(ab,function(p){say("Mengonversi ke MP3... "+Math.round(p*100)+"%",true)});
+      ab=null;
+      say("Menyelesaikan hasil...",true);
+      if(resUrl)URL.revokeObjectURL(resUrl);
+      resUrl=URL.createObjectURL(r.blob);
+      var name=baseName(cur.file.name)+".mp3";
+      au.src=resUrl;dl.href=resUrl;dl.setAttribute("download",name);
+      rname.textContent=name;rinfo.textContent=clock(r.dur)+" \u00B7 "+size(r.blob.size)+" \u00B7 "+KBPS+" kbps";
+      panel.hidden=true;out.hidden=false;say("");
+      if(window.lenis)window.lenis.scrollTo(out,{offset:-24});else out.scrollIntoView({block:"start",behavior:"smooth"});
+    }catch(e){say(why(e))}
+    busy=false;go.disabled=false;again.disabled=false;go.classList.remove("busy");prev.classList.remove("working");
+  }
+
+  file.addEventListener("change",function(){pick(file.files&&file.files[0])});
+  go.addEventListener("click",run);
+  function choose(){if(busy)return;try{au.pause()}catch(_){}file.value="";file.click()}
+  again.addEventListener("click",choose);
+  more.addEventListener("click",choose);
+  ["dragenter","dragover"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove("over")})});
+  drop.addEventListener("drop",function(e){pick(e.dataTransfer&&e.dataTransfer.files[0])});
+  addEventListener("paste",function(e){var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f)pick(f)});
+})();
+</script>
+<script src="/assets/lenis-1.3.27.min.js"></script>
+<script src="/site.js"></script>
+</body>
+</html>
