@@ -184,7 +184,7 @@
     if(window.hiyokaBlobUpload)return Promise.resolve();
     if(blobLib)return blobLib;
     blobLib=new Promise(function(ok,no){
-      var s=document.createElement("script");s.src="/assets/blob-upload-2.9.0.min.js";
+      var s=document.createElement("script");s.src="/assets/blob-upload-presigned.min.js";
       s.onload=ok;s.onerror=function(){blobLib=null;no(new Error("Gagal memuat modul upload. Periksa koneksi lalu coba lagi."))};
       document.head.appendChild(s);
     });
