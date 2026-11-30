@@ -132,7 +132,7 @@ nav .btn{padding:.4rem .85rem;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
 header{display:none}
 html{scroll-padding-top:16px}
 .hero{padding-top:2rem}
-footer{padding-bottom:8rem}
+footer{padding-top:1.5rem;padding-bottom:calc(4.7rem + 14px + env(safe-area-inset-bottom,0px) + .6rem)}
 .fscrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(1,9,38,.3);opacity:0;pointer-events:none;transition:opacity .25s}
 .fopen .fscrim{opacity:1;pointer-events:auto}
 .fnav{display:block;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;width:min(70vw,250px);height:4.7rem;transform:translateX(-50%);border:var(--bd);border-radius:999px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:width .5s cubic-bezier(.7,0,.2,1),transform .9s cubic-bezier(.22,1,.36,1),opacity .6s ease}
