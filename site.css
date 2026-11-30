@@ -131,7 +131,8 @@ html{scroll-padding-top:16px}
 footer{padding-bottom:8rem}
 .fscrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(1,9,38,.3);opacity:0;pointer-events:none;transition:opacity .25s}
 .fopen .fscrim{opacity:1;pointer-events:auto}
-.fnav{display:block;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;width:min(88vw,330px);height:4.7rem;transform:translateX(-50%);border:var(--bd);border-radius:999px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:width .5s cubic-bezier(.7,0,.2,1)}
+.fnav{display:block;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;width:min(70vw,250px);height:4.7rem;transform:translateX(-50%);border:var(--bd);border-radius:999px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:width .5s cubic-bezier(.7,0,.2,1),transform .9s cubic-bezier(.22,1,.36,1),opacity .6s ease}
+.fnav.fhide{transform:translate(-50%,calc(100% + 60px));opacity:0}
 .fnav.mini{width:4.7rem}
 .fb{position:absolute;top:50%;display:grid;place-items:center;width:3.4rem;height:3.4rem;margin-top:-1.7rem;padding:0;border:2px solid transparent;border-radius:50%;background:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .4s cubic-bezier(.7,0,.2,1),opacity .25s ease,background .15s,visibility 0s}
 .fb svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
