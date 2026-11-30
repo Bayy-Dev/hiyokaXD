@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hiyoka | Gambar ke prompt</title>
+<meta name="description" content="Ubah gambar jadi prompt AI yang siap disalin. Diproses cepat, tanpa login.">
+<meta name="theme-color" content="#fef9d4">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-round-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-round-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="hiyoka">
+<meta property="og:description" content="Ubah gambar jadi prompt AI yang siap disalin. Diproses cepat, tanpa login.">
+<meta property="og:image" content="/assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.hero>div{width:100%}
+.hero .lead{max-width:34rem;margin-inline:auto}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:.6rem;max-width:36rem;margin:0 auto;padding:1.6rem 1rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);cursor:pointer;text-align:center}
+.drop:hover,.drop.over{background:#ffe28a}
+.drop[hidden],.panel[hidden]{display:none}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.dic{width:3.4rem;height:3.4rem;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--sky);color:var(--ink)}
+.dic svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop b{font:700 1.15rem var(--display)}
+.drop small{opacity:.75;font-size:.88rem;line-height:1.4}
+.panel{max-width:36rem;margin:0 auto;padding:.7rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);text-align:left}
+.prev{overflow:hidden;border-radius:20px;background:var(--cream)}
+.prev img{display:block;width:100%;max-height:40vh;object-fit:contain}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.8rem;font:700 .9rem var(--display)}
+.ctl select{padding:.45rem .8rem;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);font:500 .95rem var(--body)}
+#out{display:block;width:100%;min-height:9rem;margin-top:.8rem;padding:.8rem 1rem;border:2px solid var(--ink);border-radius:18px;background:var(--cream);color:var(--ink);font:500 .95rem/1.55 var(--body);resize:vertical}
+#msg{margin-top:.8rem;text-align:center;font-weight:700}
+#msg:empty{display:none}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:.9rem}
+.row .btn{flex:1 1 8rem}
+.btn[disabled]{opacity:.55;pointer-events:none}
+</style>
+</head>
+<body class="nofoot">
+<div class="bgfx" aria-hidden="true"><i class="o1" data-p="-.2"></i><i class="o2" data-p=".14"></i><i class="o3" data-p="-.3"></i><i class="o4" data-p=".18"></i></div>
+
+<header><div class="wrap">
+  <nav aria-label="Menu utama">
+    <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+    <ul><li><a href="/#tools">Tools</a></li><li><a href="/download">Downloader</a></li><li><a href="/#faq">Tanya jawab</a></li></ul>
+    <a class="btn blue" href="#unggah">Pilih gambar</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="wrap hero" id="unggah">
+    <div>
+      <h1>Gambar jadi <em>prompt AI</em>.</h1>
+      <p class="lead">Upload gambar, dapatkan deskripsi prompt yang bisa dipakai di generator gambar AI. Tanpa login.</p>
+
+      <label class="drop" id="drop" for="file">
+        <span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="14" height="14" rx="3"/><circle cx="8" cy="9" r="1.4"/><path d="M4 16l4-4 3 3 2-2 3 3M19 3v4M17 5h4"/></svg></span>
+        <b>Pilih gambar</b>
+        <small>Ketuk di sini, seret gambar ke sini, atau tempel dengan Ctrl+V.<br>JPG, PNG, atau WebP.</small>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+
+      <div class="panel" id="panel" hidden aria-live="polite">
+        <div class="prev"><img id="pic" alt="Gambar yang diunggah"></div>
+        <div class="ctl"><label for="lang">Bahasa prompt</label><select id="lang"><option value="en">English</option><option value="id">Indonesia</option></select></div>
+        <textarea id="out" readonly placeholder="Prompt akan muncul di sini..."></textarea>
+        <p id="msg" role="status"></p>
+        <div class="row">
+          <button class="btn blue" id="copy" type="button" disabled>Salin prompt</button>
+          <button class="btn ghost" id="redo" type="button">Buat ulang</button>
+          <button class="btn ghost" id="again" type="button">Ganti gambar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var data="",busy=false;
+function load(f){
+  if(!f||!/^image\//.test(f.type))return;
+  var u=URL.createObjectURL(f),i=new Image();
+  i.onload=function(){
+    var s=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement("canvas");
+    c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);
+    var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+    data=c.toDataURL("image/jpeg",.85);
+    $("pic").src=u;$("drop").hidden=true;$("panel").hidden=false;run();
+  };
+  i.onerror=function(){alert("Gambar tidak bisa dibaca. Coba file lain.")};
+  i.src=u}
+function run(){
+  if(busy||!data)return;busy=true;
+  $("out").value="";$("copy").disabled=true;$("redo").disabled=true;$("msg").textContent="Menganalisis gambar...";
+  fetch("/api/img2prompt",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:data,lang:$("lang").value})})
+  .then(function(r){return r.json()}).then(function(d){
+    if(d.status==="ok"){$("out").value=d.prompt;$("copy").disabled=false;$("msg").textContent=""}
+    else $("msg").textContent=d.message||"Gagal membuat prompt. Coba lagi."
+  }).catch(function(){$("msg").textContent="Gagal terhubung. Coba lagi."})
+  .then(function(){busy=false;$("redo").disabled=false})}
+$("file").onchange=function(){load(this.files[0]);this.value=""};
+var dr=$("drop");
+["dragenter","dragover"].forEach(function(e){dr.addEventListener(e,function(ev){ev.preventDefault();dr.classList.add("over")})});
+["dragleave","drop"].forEach(function(e){dr.addEventListener(e,function(ev){ev.preventDefault();dr.classList.remove("over")})});
+dr.addEventListener("drop",function(ev){load(ev.dataTransfer.files[0])});
+document.addEventListener("paste",function(ev){var it=[].slice.call(ev.clipboardData.items).filter(function(x){return /^image\//.test(x.type)})[0];if(it)load(it.getAsFile())});
+$("redo").onclick=run;$("lang").onchange=run;
+$("again").onclick=function(){data="";$("panel").hidden=true;$("drop").hidden=false;$("unggah").scrollIntoView({behavior:"smooth"})};
+$("copy").onclick=function(){
+  var t=$("out").value,b=this,ok=function(){b.textContent="Tersalin";setTimeout(function(){b.textContent="Salin prompt"},1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){$("out").select();document.execCommand("copy");ok()});
+  else{$("out").select();document.execCommand("copy");ok()}};
+})();
+</script>
+<script src="/assets/lenis-1.3.27.min.js"></script>
+<script src="/site.js"></script>
+</body>
+</html>
