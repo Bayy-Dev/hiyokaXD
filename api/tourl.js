@@ -1,10 +1,14 @@
 // Foto ke Link. Disamakan dengan command .tourl di bot, tapi hanya 5 host PERMANEN yang jalan di bot:
 // Pone, Qu.ax, Nekohime, Upload.ee, Top4top. Semuanya diunggah paralel, lalu semua link yang berhasil dikembalikan.
-// Tidak butuh API key. Hanya menerima gambar (cek dari isi file) supaya tidak jadi proxy hosting file sembarang.
+// Tidak butuh API key. Hanya menerima gambar dan video pendek (cek dari isi file) supaya tidak jadi proxy hosting file sembarang.
+// Video: maks 50 MB dan 30 detik. Video >4 MB masuk lewat Vercel Blob (lihat api/tourlvid.js): body berisi JSON {"blob":"<url>"}.
+import { del } from "@vercel/blob";
 
 const UA = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36";
 const MAX_BYTES = 4.3 * 1024 * 1024; // batas body Vercel ±4,5 MB
-const TIMEOUT_MS = 45000; // maxDuration function = 60 detik
+const MAX_VIDEO = 50 * 1024 * 1024;
+const MAX_SECONDS = 30;
+const BUDGET_MS = 55000; // maxDuration function = 60 detik
 
 // Pembatas sederhana per instance (best effort).
 const hits = new Map();
@@ -16,10 +20,12 @@ function limited(ip) {
 
 const MESSAGES = {
   RATE_LIMITED: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
-  METHOD: "Kirim gambar dengan metode POST.",
-  BAD_TYPE: "File harus berupa gambar JPG, PNG, WebP, atau GIF.",
-  EMPTY: "Gambar tidak terbaca. Pilih gambar lain.",
-  TOO_BIG: "Gambar terlalu besar. Pilih gambar yang lebih kecil.",
+  METHOD: "Kirim file dengan metode POST.",
+  BAD_TYPE: "File harus berupa gambar (JPG, PNG, WebP, GIF) atau video (MP4, WebM, MOV).",
+  TOO_LONG: "Video terlalu panjang. Maksimal 30 detik.",
+  BAD_BLOB: "Video tidak bisa diambil. Unggah ulang videonya.",
+  EMPTY: "File tidak terbaca. Pilih file lain.",
+  TOO_BIG: "File terlalu besar. Gambar maksimal 40 MB, video maksimal 50 MB.",
   ALL_FAIL: "Semua server upload sedang gagal. Coba lagi beberapa saat lagi.",
 };
 const fail = (res, status, code) => res.status(status).json({ status: "error", code, message: MESSAGES[code] });
@@ -30,7 +36,22 @@ function sniff(b) {
   if (b.length > 12 && b[0] === 0x89 && b.toString("latin1", 1, 4) === "PNG") return { mime: "image/png", ext: "png" };
   if (b.length > 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return { mime: "image/webp", ext: "webp" };
   if (b.length > 12 && /^GIF8[79]a$/.test(b.toString("latin1", 0, 6))) return { mime: "image/gif", ext: "gif" };
+  if (b.length > 16 && b.toString("latin1", 4, 8) === "ftyp") {
+    return b.toString("latin1", 8, 12) === "qt  " ? { mime: "video/quicktime", ext: "mov", video: true } : { mime: "video/mp4", ext: "mp4", video: true };
+  }
+  if (b.length > 16 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return { mime: "video/webm", ext: "webm", video: true };
   return null;
+}
+
+// Durasi MP4/MOV dari atom mvhd (detik). null kalau tidak terbaca (WebM tidak dicek di server, dicek di browser).
+function seconds(b) {
+  const i = b.indexOf("mvhd");
+  if (i < 4 || i + 32 > b.length) return null;
+  try {
+    const ts = b[i + 4] === 1 ? b.readUInt32BE(i + 24) : b.readUInt32BE(i + 16);
+    const dur = b[i + 4] === 1 ? Number(b.readBigUInt64BE(i + 28)) : b.readUInt32BE(i + 20);
+    return ts > 0 ? dur / ts : null;
+  } catch { return null; }
 }
 
 async function readBody(req) {
@@ -43,7 +64,7 @@ async function readBody(req) {
 
 const bad = (msg) => new Error(msg);
 const blob = (buf, type) => new Blob([buf], { type: type.mime });
-const fname = (type) => `image.${type.ext}`;
+const fname = (type) => `${type.video ? "video" : "image"}.${type.ext}`;
 
 // ---------- Provider (diporting dari plugin tourl di bot) ----------
 
@@ -93,7 +114,7 @@ async function uploadee(buf, type, signal) {
   const f = new FormData();
   f.append("upfile_0", blob(buf, type), fname(type));
   f.append("link", ""); f.append("email", "");
-  f.append("category", "cat_picture"); f.append("big_resize", "none"); f.append("small_resize", "120x90");
+  f.append("category", type.video ? "cat_file" : "cat_picture"); f.append("big_resize", "none"); f.append("small_resize", "120x90");
   const upUrl = `https://www.upload.ee/cgi-bin/ubr_upload.pl?X-Progress-ID=${id}&upload_id=${id}`;
   await fetch(upUrl, { method: "POST", body: f, signal, headers: { ...h, origin: "https://www.upload.ee", referer: "https://www.upload.ee/?" } });
   const fin = await fetch(`https://www.upload.ee/?page=finished&upload_id=${id}`, { headers: { ...h, referer: upUrl }, signal });
@@ -102,7 +123,7 @@ async function uploadee(buf, type, signal) {
   const view = html.match(/View file:\s*<br\s*\/?>\s*<a href=["']?([^"'>\s]+)["']?/i);
   const raw = src?.[1] || view?.[1];
   if (!raw) throw bad("upload.ee: link hasil tidak ditemukan");
-  return raw.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replace("/files/", "/image/").replace(/\.html$/, "");
+  return raw.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replace(type.video ? "" : "/files/", type.video ? "" : "/image/").replace(/\.html$/, "");
 }
 
 async function top4top(buf, type, signal) {
@@ -120,7 +141,7 @@ async function top4top(buf, type, signal) {
     headers: { ...h, accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", origin: "https://top4top.io", referer: "https://top4top.io/" },
   });
   const html = await r.text();
-  const u = html.match(/value=["'](https:\/\/[^'"]*\/p_[^'"]*)['"]/i)?.[1] || html.match(/https:\/\/[^'"<>\s]*\/p_[^'"<>\s]*/)?.[0];
+  const u = html.match(/value=["'](https:\/\/[^'"]*\/[pmfs]_[^'"]*)['"]/i)?.[1] || html.match(/https:\/\/[^'"<>\s]*\/[pmfs]_[^'"<>\s]*/)?.[0];
   if (!u) throw bad("top4top: link hasil tidak ditemukan");
   return u;
 }
@@ -139,34 +160,68 @@ function cleanUrl(u) {
   try { const x = new URL(String(u).trim()); return x.protocol === "https:" ? x.href : null; } catch { return null; }
 }
 
+// Ambil video yang tadi diunggah browser ke Vercel Blob. Hanya host Blob dan folder tourl/ yang diterima.
+async function fromBlob(url, deadline) {
+  let u;
+  try { u = new URL(String(url)); } catch { return null; }
+  if (u.protocol !== "https:" || !u.hostname.endsWith(".public.blob.vercel-storage.com") || !u.pathname.startsWith("/tourl/")) return null;
+  const r = await fetch(u.href, { signal: AbortSignal.timeout(Math.max(5000, deadline - Date.now() - 20000)) });
+  if (!r.ok) return null;
+  const len = Number(r.headers.get("content-length") || 0);
+  if (len > MAX_VIDEO) return "big";
+  const buf = Buffer.from(await r.arrayBuffer());
+  return buf.length > MAX_VIDEO ? "big" : buf;
+}
+
 export default async function handler(req, res) {
   res.setHeader("cache-control", "no-store");
   if (req.method !== "POST") return fail(res, 405, "METHOD");
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (limited(ip)) return fail(res, 429, "RATE_LIMITED");
 
-  const buf = await readBody(req);
-  if (!buf) return fail(res, 413, "TOO_BIG");
-  if (!buf.length) return fail(res, 400, "EMPTY");
-  if (buf.length > MAX_BYTES) return fail(res, 413, "TOO_BIG");
-  const type = sniff(buf);
-  if (!type) return fail(res, 415, "BAD_TYPE");
+  const t0 = Date.now(), deadline = t0 + BUDGET_MS;
+  let buf, blobUrl = null;
+  if (String(req.headers["content-type"] || "").includes("application/json")) {
+    blobUrl = req.body && typeof req.body === "object" ? req.body.blob : null;
+    const got = await fromBlob(blobUrl, deadline).catch(() => null);
+    if (got === "big") { del(blobUrl).catch(() => {}); return fail(res, 413, "TOO_BIG"); }
+    if (!got) return fail(res, 400, "BAD_BLOB");
+    buf = got;
+  } else {
+    buf = await readBody(req);
+    if (!buf) return fail(res, 413, "TOO_BIG");
+    if (buf.length > MAX_BYTES) return fail(res, 413, "TOO_BIG");
+  }
 
-  const settled = await Promise.allSettled(
-    PROVIDERS.map((p) => p.run(buf, type, AbortSignal.timeout(TIMEOUT_MS))),
-  );
-
-  const results = [], failed = [];
-  settled.forEach((s, i) => {
-    const { host } = PROVIDERS[i];
-    const url = s.status === "fulfilled" ? cleanUrl(s.value) : null;
-    if (url) results.push({ host, url, expires: "Permanen" });
-    else {
-      failed.push(host);
-      console.error(`tourl ${host} gagal:`, s.status === "rejected" ? (s.reason?.message || s.reason?.name || s.reason) : "link tidak valid");
+  try {
+    if (!buf.length) return fail(res, 400, "EMPTY");
+    const type = sniff(buf);
+    if (!type) return fail(res, 415, "BAD_TYPE");
+    if (blobUrl && !type.video) return fail(res, 415, "BAD_TYPE");
+    if (type.video) {
+      const sec = seconds(buf);
+      if (sec !== null && sec > MAX_SECONDS + 1) return fail(res, 413, "TOO_LONG");
     }
-  });
 
-  if (!results.length) return fail(res, 502, "ALL_FAIL");
-  return res.status(200).json({ status: "ok", results, failed });
+    const left = Math.max(10000, deadline - Date.now());
+    const settled = await Promise.allSettled(
+      PROVIDERS.map((p) => p.run(buf, type, AbortSignal.timeout(left))),
+    );
+
+    const results = [], failed = [];
+    settled.forEach((s, i) => {
+      const { host } = PROVIDERS[i];
+      const url = s.status === "fulfilled" ? cleanUrl(s.value) : null;
+      if (url) results.push({ host, url, expires: "Permanen" });
+      else {
+        failed.push(host);
+        console.error(`tourl ${host} gagal:`, s.status === "rejected" ? (s.reason?.message || s.reason?.name || s.reason) : "link tidak valid");
+      }
+    });
+
+    if (!results.length) return fail(res, 502, "ALL_FAIL");
+    return res.status(200).json({ status: "ok", results, failed });
+  } finally {
+    if (blobUrl) del(blobUrl).catch(() => {});
+  }
 }

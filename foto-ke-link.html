@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hiyoka | Foto ke Link</title>
-<meta name="description" content="Unggah foto dan dapatkan link-nya di beberapa server sekaligus. Tanpa daftar akun.">
+<meta name="description" content="Unggah foto atau video pendek dan dapatkan link-nya di beberapa server sekaligus. Tanpa daftar akun.">
 <meta name="theme-color" content="#fef9d4">
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-round-32.png">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:title" content="hiyoka">
-<meta property="og:description" content="Unggah foto dan dapatkan link-nya di beberapa server sekaligus.">
+<meta property="og:description" content="Unggah foto atau video pendek dan dapatkan link-nya di beberapa server sekaligus.">
 <meta property="og:image" content="/assets/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,9 @@
 .drop small{opacity:.75;font-size:.88rem;line-height:1.4}
 .panel,.out{max-width:36rem;margin:0 auto;padding:.7rem;border:var(--bd);border-radius:28px;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
 .prev{position:relative;overflow:hidden;border-radius:20px;background:var(--cream)}
-.prev img{display:block;width:100%;max-height:46vh;object-fit:contain}
+.prev img,.prev video{display:block;width:100%;max-height:46vh;object-fit:contain}
+.prev video{background:#000}
+.prev img[hidden],.prev video[hidden]{display:none}
 .prev.working::after{content:"";position:absolute;inset:0;background:var(--shim) 0 0/200% 100%;animation:shimmer 1.2s linear infinite;opacity:.6}
 .meta{margin-top:.6rem;font-size:.9rem;font-weight:700;text-align:center;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:.8rem}
@@ -58,29 +60,29 @@
   <nav aria-label="Menu utama">
     <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
     <ul><li><a href="/#tools">Tools</a></li><li><a href="/download">Downloader</a></li><li><a href="/#faq">Tanya jawab</a></li></ul>
-    <a class="btn blue" href="#unggah">Pilih foto</a>
+    <a class="btn blue" href="#unggah">Pilih file</a>
   </nav>
 </div></header>
 
 <main>
   <section class="wrap hero" id="unggah">
     <div>
-      <h1>Foto jadi <em>link</em> sekali upload.</h1>
-      <p class="lead">Pilih foto, tunggu sebentar, lalu salin linknya. Kamu dapat beberapa pilihan server sekaligus, semuanya permanen.</p>
+      <h1>Foto atau video jadi <em>link</em> sekali upload.</h1>
+      <p class="lead">Pilih foto atau video, tunggu sebentar, lalu salin linknya. Kamu dapat beberapa pilihan server sekaligus, semuanya permanen.</p>
 
       <label class="drop" id="drop" for="file">
         <span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
-        <b>Pilih foto</b>
-        <small>Ketuk di sini, seret foto ke sini, atau tempel dengan Ctrl+V.<br>JPG, PNG, WebP, atau GIF. Foto yang diunggah bisa dibuka siapa saja yang punya linknya.</small>
-        <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+        <b>Pilih foto atau video</b>
+        <small>Ketuk di sini, seret file ke sini, atau tempel dengan Ctrl+V.<br>Foto: JPG, PNG, WebP, GIF. Video: MP4, WebM, MOV, maksimal 30 detik dan 50 MB. File yang diunggah bisa dibuka siapa saja yang punya linknya.</small>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
       </label>
 
       <div class="panel" id="panel" hidden>
-        <div class="prev" id="prev"><img id="pic" alt="Foto yang dipilih"></div>
+        <div class="prev" id="prev"><img id="pic" alt="Foto yang dipilih"><video id="vid" controls playsinline muted preload="metadata" hidden></video></div>
         <p class="meta" id="meta"></p>
         <div class="row">
           <button class="btn" id="go" type="button">Buat link</button>
-          <button class="btn ghost" id="again" type="button">Ganti foto</button>
+          <button class="btn ghost" id="again" type="button">Ganti file</button>
         </div>
       </div>
 
@@ -88,7 +90,7 @@
         <ul class="links" id="links"></ul>
         <p class="tip" id="tip"></p>
         <div class="row">
-          <button class="btn blue" id="more" type="button">Foto lain</button>
+          <button class="btn blue" id="more" type="button">File lain</button>
         </div>
       </div>
 
@@ -102,8 +104,9 @@
 (function(){
   var $=function(i){return document.getElementById(i)};
   var drop=$("drop"),file=$("file"),panel=$("panel"),prev=$("prev"),pic=$("pic"),meta=$("meta"),go=$("go"),again=$("again"),
-      msg=$("msg"),out=$("out"),links=$("links"),tip=$("tip"),more=$("more");
-  var cur=null,busy=false,OK=/^image\/(jpeg|png|webp|gif)$/,EXT={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif"};
+      msg=$("msg"),out=$("out"),links=$("links"),tip=$("tip"),more=$("more"),vid=$("vid");
+  var cur=null,busy=false,OK=/^image\/(jpeg|png|webp|gif)$/,OKV=/^video\/(mp4|webm|quicktime)$/,MAXV=50*1048576,MAXSEC=30,DIRECT=4*1048576,
+      EXT={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime"};
 
   var metaTxt="";
   function say(t,b){
@@ -113,21 +116,41 @@
     msg.hidden=!t;msg.textContent=t||"";
   }
   function size(n){return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
-  function free(){if(cur&&cur.url)URL.revokeObjectURL(cur.url);cur=null}
+  function free(){if(cur&&cur.url)URL.revokeObjectURL(cur.url);cur=null;try{vid.pause()}catch(_){}vid.removeAttribute("src")}
+  function dur(n){n=Math.round(n);return Math.floor(n/60)+":"+("0"+(n%60)).slice(-2)}
 
   function pick(f){
     if(!f||busy)return;
     var t=f.type||EXT[(f.name.split(".").pop()||"").toLowerCase()]||"";
-    if(!OK.test(t)){say("File harus berupa gambar JPG, PNG, WebP, atau GIF.");return}
+    if(OKV.test(t))return pickVideo(f,t);
+    if(!OK.test(t)){say("File harus berupa gambar (JPG, PNG, WebP, GIF) atau video (MP4, WebM, MOV).");return}
     if(f.size>40*1048576){say("Gambar terlalu besar. Maksimal 40 MB.");return}
     var url=URL.createObjectURL(f),im=new Image();
     im.onload=function(){
       free();cur={file:f,url:url,w:im.naturalWidth,h:im.naturalHeight};
+      vid.hidden=true;pic.hidden=false;
       pic.src=url;metaTxt=(f.name||"foto")+" \u00B7 "+cur.w+"\u00D7"+cur.h+" \u00B7 "+size(f.size);meta.textContent=metaTxt;
       drop.hidden=true;out.hidden=true;panel.hidden=false;go.disabled=false;say("");
     };
     im.onerror=function(){URL.revokeObjectURL(url);say("Gambar tidak bisa dibaca. Coba file lain.")};
     im.src=url;
+  }
+
+  function pickVideo(f,t){
+    if(f.size>MAXV){say("Video terlalu besar. Maksimal 50 MB.");return}
+    var url=URL.createObjectURL(f),v=document.createElement("video");
+    v.preload="metadata";v.muted=true;
+    v.onloadedmetadata=function(){
+      var d=v.duration;v.removeAttribute("src");
+      if(!isFinite(d)||d<=0){URL.revokeObjectURL(url);say("Durasi video tidak terbaca. Coba file lain.");return}
+      if(d>MAXSEC+.5){URL.revokeObjectURL(url);say("Video terlalu panjang ("+dur(d)+"). Maksimal 30 detik.");return}
+      free();cur={file:f,url:url,video:true,type:t,sec:d};
+      pic.hidden=true;pic.removeAttribute("src");vid.hidden=false;vid.src=url;
+      metaTxt=(f.name||"video")+" \u00B7 "+dur(d)+" \u00B7 "+size(f.size);meta.textContent=metaTxt;
+      drop.hidden=true;out.hidden=true;panel.hidden=false;go.disabled=false;say("");
+    };
+    v.onerror=function(){URL.revokeObjectURL(url);say("Video tidak bisa dibaca di browser ini. Coba format MP4.")};
+    v.src=url;
   }
 
   // Batas body server ±4,5 MB: foto besar diperkecil jadi JPEG di browser, foto kecil dikirim apa adanya.
@@ -151,6 +174,42 @@
       };
       im.onerror=function(){no(new Error("read"))};
       im.src=c.url;
+    });
+  }
+
+  // Video >4 MB: body function Vercel dibatasi ±4,5 MB, jadi browser mengunggah langsung ke Vercel Blob
+  // lalu server mengambilnya dan meneruskan ke 5 host. Pustakanya baru dimuat kalau memang dibutuhkan.
+  var blobLib=null;
+  function loadBlob(){
+    if(window.hiyokaBlobUpload)return Promise.resolve();
+    if(blobLib)return blobLib;
+    blobLib=new Promise(function(ok,no){
+      var s=document.createElement("script");s.src="/assets/blob-upload-2.9.0.min.js";
+      s.onload=ok;s.onerror=function(){blobLib=null;no(new Error("Gagal memuat modul upload. Periksa koneksi lalu coba lagi."))};
+      document.head.appendChild(s);
+    });
+    return blobLib;
+  }
+  function post(body,type,ms){
+    var ac=new AbortController(),to=setTimeout(function(){ac.abort()},ms||58000);
+    return fetch("/api/tourl",{method:"POST",headers:{"content-type":type},body:body,signal:ac.signal})
+      .then(function(r){clearTimeout(to);return r.json().catch(function(){return null}).then(function(j){return{ok:r.ok,j:j}})},function(e){clearTimeout(to);throw e});
+  }
+  function sendVideo(c){
+    if(c.file.size<=DIRECT){
+      say("Mengunggah ke beberapa server, biasanya 5 sampai 30 detik...",true);
+      return post(c.file,"application/octet-stream");
+    }
+    say("Mengunggah video... 0%",true);
+    return loadBlob().then(function(){
+      var ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"})[c.type]||"mp4";
+      var name="tourl/"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+"."+ext;
+      return window.hiyokaBlobUpload(name,c.file,{access:"public",handleUploadUrl:"/api/tourlvid",multipart:true,contentType:c.type,
+        onUploadProgress:function(p){say("Mengunggah video... "+Math.round(p.percentage)+"%",true)}})
+        .catch(function(){throw new Error("Upload video besar gagal. Coba lagi, atau pakai video di bawah 4 MB.")});
+    }).then(function(b){
+      say("Mengirim ke beberapa server, bisa sampai 1 menit...",true);
+      return post(JSON.stringify({blob:b.url}),"application/json",65000);
     });
   }
 
@@ -187,7 +246,7 @@
   }
 
   function why(e){
-    if(e.name==="AbortError")return "Proses terlalu lama. Coba lagi dengan gambar yang lebih kecil.";
+    if(e.name==="AbortError")return "Proses terlalu lama. Coba lagi dengan file yang lebih kecil.";
     if(e.message==="read")return "Gambar tidak bisa disiapkan. Coba file lain.";
     if(e.message==="big")return "Gambar terlalu besar. Pilih gambar yang lebih kecil.";
     if(e instanceof TypeError)return "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.";
@@ -196,17 +255,20 @@
 
   function run(){
     if(!cur||busy)return;
+    var isV=!!cur.video;
     busy=true;go.disabled=true;again.disabled=true;go.classList.add("busy");prev.classList.add("working");
-    say("Menyiapkan foto...",true);
-    var shrunk=false;
-    prep(cur).then(function(p){
-      shrunk=p.shrunk;
-      say("Mengunggah ke beberapa server, biasanya 5 sampai 30 detik...",true);
-      var ac=new AbortController(),to=setTimeout(function(){ac.abort()},58000);
-      return fetch("/api/tourl",{method:"POST",headers:{"content-type":"application/octet-stream"},body:p.blob,signal:ac.signal})
-        .then(function(r){clearTimeout(to);return r.json().catch(function(){return null}).then(function(j){return{ok:r.ok,j:j}})},function(e){clearTimeout(to);throw e});
-    }).then(function(r){
-      if(!r.ok||!r.j||r.j.status!=="ok")throw new Error((r.j&&r.j.message)||"Gagal mengunggah foto. Coba lagi.");
+    var shrunk=false,job;
+    if(isV){job=sendVideo(cur)}
+    else{
+      say("Menyiapkan foto...",true);
+      job=prep(cur).then(function(p){
+        shrunk=p.shrunk;
+        say("Mengunggah ke beberapa server, biasanya 5 sampai 30 detik...",true);
+        return post(p.blob,"application/octet-stream");
+      });
+    }
+    job.then(function(r){
+      if(!r.ok||!r.j||r.j.status!=="ok")throw new Error((r.j&&r.j.message)||"Gagal mengunggah file. Coba lagi.");
       show(r.j,shrunk);
     }).catch(function(e){say(why(e))}).then(function(){
       busy=false;go.disabled=false;again.disabled=false;go.classList.remove("busy");prev.classList.remove("working");
