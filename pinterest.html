@@ -91,6 +91,7 @@
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
+var LAST="Mencapai batas akhir, tidak ada hasil lagi.";
 var st={q:"",t:"all",bm:null,busy:false,end:true,items:[],cur:-1,gen:0},res=$("res"),msg=$("msg"),cols=[],nc=0;
 function ncols(){return innerWidth>=1000?4:innerWidth>=720?3:2}
 function esc(s){var d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
@@ -112,13 +113,13 @@ function load(reset){
   var u="/api/pinsearch?q="+encodeURIComponent(st.q)+"&type="+st.t+(st.bm?"&bm="+encodeURIComponent(st.bm):"");
   fetch(u).then(function(r){return r.json()}).then(function(d){
     if(g!==st.gen)return;
-    if(d.status!=="ok"){msg.textContent=d.message||"Gagal mencari. Coba lagi.";st.end=true;return}
+    if(d.status!=="ok"){msg.textContent=st.items.length?LAST:(d.message||"Gagal mencari. Coba lagi.");st.end=true;return}
     var seen={};st.items.forEach(function(x){seen[x.id]=1});
     var n=d.items.filter(function(x){return x.thumb&&!seen[x.id]});
     n.forEach(function(x){st.items.push(x);add(x)});
-    st.bm=d.bm;st.end=!d.bm;
-    msg.textContent=!st.items.length?"Tidak ada hasil untuk \u201c"+st.q+"\u201d.":(st.end?"Sudah sampai akhir.":"");
-  }).catch(function(){if(g===st.gen){msg.textContent="Gagal terhubung. Coba lagi.";st.end=true}}).then(function(){if(g===st.gen)st.busy=false})}
+    st.bm=d.bm;st.end=!d.bm||!n.length;
+    msg.textContent=!st.items.length?"Tidak ada hasil untuk \u201c"+st.q+"\u201d.":(st.end?LAST:"");
+  }).catch(function(){if(g===st.gen){msg.textContent=st.items.length?LAST:"Gagal terhubung. Coba lagi.";st.end=true}}).then(function(){if(g===st.gen)st.busy=false})}
 function go(){var v=$("q").value.trim();if(!v)return;st.q=v;st.gen++;st.busy=false;load(true)}
 $("sf").onsubmit=function(e){e.preventDefault();go();$("q").blur()};
 [].forEach.call(document.querySelectorAll(".seg button"),function(b){b.onclick=function(){
