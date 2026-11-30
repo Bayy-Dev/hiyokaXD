@@ -20,7 +20,9 @@
 <style>
 :root{color-scheme:dark;--abyss:#010926;--navy:#001052;--blue:#126ee8;--cyan:#2bb5ff;--sky:#8bd0f1;--ice:#fdfaf8;--gold:#ffd45c;--mute:rgba(226,240,255,.74);--glass:rgba(12,34,110,.42);--edge:rgba(139,208,241,.28);--display:"Chakra Petch","Trebuchet MS",system-ui,sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:96px;background:var(--abyss)}
+html{scroll-padding-top:96px;background:var(--abyss)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth iframe{pointer-events:none}
 body{font:400 1.0625rem/1.65 var(--body);color:var(--ice);overflow-x:hidden;position:relative}
 .bgfx{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
 .bgfx i{position:absolute;border-radius:50%;will-change:transform}
@@ -168,9 +170,24 @@ footer small{opacity:.8}
   <div class="links"><a href="/download">Downloader</a><a href="https://github.com/Bayy-Dev" target="_blank" rel="noopener">GitHub</a></div>
   <small>Seluruh konten yang diunduh adalah milik pemilik aslinya masing-masing. Hiyoka tidak menyimpan atau memiliki konten tersebut. Gunakan dengan bijak dan hormati hak cipta.</small>
 </div></footer>
+<script src="/assets/lenis-1.3.27.min.js"></script>
 <script>
 (function(){
 var rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+var lenis=null;
+if(window.Lenis&&!rm){
+  lenis=new Lenis({lerp:.09,smoothWheel:true});
+  var raf=function(t){lenis.raf(t);requestAnimationFrame(raf)};
+  requestAnimationFrame(raf);
+}
+[].slice.call(document.querySelectorAll('a[href^="#"]')).forEach(function(a){
+  a.addEventListener("click",function(e){
+    var el=document.querySelector(a.getAttribute("href"));
+    if(!el)return;
+    e.preventDefault();
+    if(lenis)lenis.scrollTo(el,{offset:-96,duration:1.2});else el.scrollIntoView({behavior:rm?"auto":"smooth"});
+  });
+});
 if(rm||!("IntersectionObserver" in window))return;
 var de=document.documentElement;
 [].slice.call(document.querySelectorAll(".grid,.stats")).forEach(function(g){[].slice.call(g.children).forEach(function(c,i){c.style.setProperty("--d",(i%3)*90+"ms")})});
