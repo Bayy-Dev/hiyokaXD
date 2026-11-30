@@ -25,7 +25,8 @@ var T=[
 {n:"Hapus Background",h:"/removebg",c:"#cfe3ff",p:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>'},
 {n:"Video ke MP3",h:"/video-ke-mp3",c:"var(--sky)",p:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'},
 {n:"Media To Url",h:"/foto-ke-link",c:"#ffe28a",p:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'},
-{n:"Glass Card IG",h:"/glass",c:"var(--sky)",p:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M7 9.5h6M7 13h10"/>'}
+{n:"Glass Card IG",h:"/glass",c:"var(--sky)",p:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M7 9.5h6M7 13h10"/>'},
+{n:"Cari Pinterest",h:"/pinterest",c:"#ffe28a",p:'<path d="M12 21v-7M8.5 4h7l-1 6 3 3.5H6.5l3-3.5z"/>'}
 ];
 /* teks berjalan di beranda: otomatis memuat semua tool yang sudah punya link (h) di daftar T.
    Tool baru cukup ditambahkan ke T, namanya langsung muncul di sini dan di menu. */

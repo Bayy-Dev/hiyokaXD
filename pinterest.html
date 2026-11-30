@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hiyoka | Cari Pinterest</title>
+<meta name="description" content="Cari foto dan video Pinterest, lihat preview, lalu unduh.">
+<meta name="theme-color" content="#fef9d4">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-round-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-round-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="hiyoka">
+<meta property="og:description" content="Cari foto dan video Pinterest, lihat preview, lalu unduh.">
+<meta property="og:image" content="/assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.hero>div{width:100%}
+.hero .lead{max-width:34rem;margin-inline:auto}
+.sf{display:flex;gap:.6rem;max-width:36rem;margin:0 auto}
+.sf input{flex:1;min-width:0;padding:.75rem 1rem;border:var(--bd);border-radius:999px;background:var(--paper);color:var(--ink);font:500 1rem var(--body);box-shadow:var(--sh)}
+.sf input:focus{outline:none;box-shadow:4px 4px 0 var(--blue)}
+.seg{display:flex;gap:.5rem;justify-content:center;margin-top:.9rem}
+.seg button{padding:.45rem 1.1rem;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font:700 .9rem var(--display);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+#res{margin-top:1.4rem;text-align:left}
+.cols{display:flex;gap:.6rem;align-items:flex-start}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:.6rem}
+.pin{position:relative;display:block;width:100%;padding:0;border:var(--bd);border-radius:16px;overflow:hidden;background:var(--cream);box-shadow:var(--sh);cursor:pointer}
+.pin img{display:block;width:100%;height:auto}
+.pin .bd{position:absolute;left:.4rem;top:.4rem;padding:.05rem .55rem;border:2px solid var(--ink);border-radius:999px;background:var(--gold);color:var(--ink);font:700 .72rem var(--display)}
+#msg{text-align:center;margin-top:1rem;font-weight:700}
+#more{height:1px}
+.ov{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(1,9,38,.82)}
+.ov.on{display:flex}
+.box{position:relative;display:flex;flex-direction:column;gap:.7rem;width:min(34rem,100%);max-height:94vh;padding:.7rem;border:var(--bd);border-radius:24px;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.stage{display:grid;place-items:center;min-height:8rem;overflow:hidden;border-radius:16px;background:#05060f}
+.stage img,.stage video{display:block;max-width:100%;max-height:62vh;object-fit:contain}
+.cap{font-size:.9rem;line-height:1.4;overflow-wrap:anywhere}
+.cap b{font-family:var(--display)}
+.act{display:flex;flex-wrap:wrap;gap:.6rem}
+.act .btn{flex:1 1 7rem;text-align:center}
+.nv{position:absolute;top:40%;width:2.4rem;height:2.4rem;border:2px solid var(--ink);border-radius:50%;background:var(--gold);color:var(--ink);font:700 1.1rem var(--display);cursor:pointer;z-index:2}
+.nv.p{left:-.3rem}.nv.n{right:-.3rem}
+</style>
+</head>
+<body class="nofoot">
+<div class="bgfx" aria-hidden="true"><i class="o1" data-p="-.2"></i><i class="o2" data-p=".14"></i><i class="o3" data-p="-.3"></i><i class="o4" data-p=".18"></i></div>
+
+<header><div class="wrap">
+  <nav aria-label="Menu utama">
+    <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+    <ul><li><a href="/#tools">Tools</a></li><li><a href="/download">Downloader</a></li><li><a href="/#faq">Tanya jawab</a></li></ul>
+    <a class="btn blue" href="#cari">Cari</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="wrap hero" id="cari">
+    <div>
+      <h1>Cari <em>foto dan video</em> Pinterest.</h1>
+      <p class="lead">Ketik kata kunci, lihat preview, lalu unduh foto atau videonya. Tanpa login.</p>
+      <form class="sf" id="sf"><input id="q" type="search" placeholder="Contoh: anime aesthetic" autocomplete="off" maxlength="100" aria-label="Kata kunci"><button class="btn blue" type="submit">Cari</button></form>
+      <div class="seg" role="group" aria-label="Jenis"><button type="button" data-t="all" aria-pressed="true">Semua</button><button type="button" data-t="image" aria-pressed="false">Foto</button><button type="button" data-t="video" aria-pressed="false">Video</button></div>
+      <div id="res"></div>
+      <p id="msg" role="status"></p>
+      <div id="more"></div>
+    </div>
+  </section>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Preview">
+  <div class="box">
+    <button class="nv p" id="pv" type="button" aria-label="Sebelumnya">&#8249;</button>
+    <button class="nv n" id="nx" type="button" aria-label="Berikutnya">&#8250;</button>
+    <div class="stage" id="stage"></div>
+    <p class="cap" id="cap"></p>
+    <div class="act">
+      <a class="btn blue" id="dl" href="#">Unduh</a>
+      <a class="btn ghost" id="op" href="#" target="_blank" rel="noopener">Buka di Pinterest</a>
+      <button class="btn ghost" id="cl" type="button">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var st={q:"",t:"all",bm:null,busy:false,end:true,items:[],cur:-1,gen:0},res=$("res"),msg=$("msg"),cols=[],nc=0;
+function ncols(){return innerWidth>=1000?4:innerWidth>=720?3:2}
+function esc(s){var d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
+function layout(){
+  nc=ncols();res.innerHTML="";cols=[];var w=document.createElement("div");w.className="cols";
+  for(var i=0;i<nc;i++){var c=document.createElement("div");c.className="col";c.h=0;w.appendChild(c);cols.push(c)}
+  res.appendChild(w);st.items.forEach(add)}
+function add(it){
+  var c=cols.reduce(function(a,b){return b.h<a.h?b:a}),b=document.createElement("button");
+  b.type="button";b.className="pin";b.setAttribute("aria-label",it.title||"Buka preview");
+  b.innerHTML='<img loading="lazy" referrerpolicy="no-referrer" alt="'+esc(it.title)+'" src="'+esc(it.thumb)+'">'+(it.type==="video"?'<span class="bd">Video</span>':it.type==="gif"?'<span class="bd">GIF</span>':"");
+  b.onclick=function(){show(st.items.indexOf(it))};
+  b.querySelector("img").onerror=function(){b.style.display="none"};
+  c.appendChild(b);c.h+=it.ar||1.3}
+function load(reset){
+  if(st.busy||(!reset&&st.end))return;
+  st.busy=true;var g=st.gen;if(reset){st.items=[];st.bm=null;st.end=false;res.innerHTML="";layout()}
+  msg.textContent=reset?"Mencari...":"Memuat lagi...";
+  var u="/api/pinsearch?q="+encodeURIComponent(st.q)+"&type="+st.t+(st.bm?"&bm="+encodeURIComponent(st.bm):"");
+  fetch(u).then(function(r){return r.json()}).then(function(d){
+    if(g!==st.gen)return;
+    if(d.status!=="ok"){msg.textContent=d.message||"Gagal mencari. Coba lagi.";st.end=true;return}
+    var seen={};st.items.forEach(function(x){seen[x.id]=1});
+    var n=d.items.filter(function(x){return x.thumb&&!seen[x.id]});
+    n.forEach(function(x){st.items.push(x);add(x)});
+    st.bm=d.bm;st.end=!d.bm;
+    msg.textContent=!st.items.length?"Tidak ada hasil untuk \u201c"+st.q+"\u201d.":(st.end?"Sudah sampai akhir.":"");
+  }).catch(function(){if(g===st.gen){msg.textContent="Gagal terhubung. Coba lagi.";st.end=true}}).then(function(){if(g===st.gen)st.busy=false})}
+function go(){var v=$("q").value.trim();if(!v)return;st.q=v;st.gen++;st.busy=false;load(true)}
+$("sf").onsubmit=function(e){e.preventDefault();go();$("q").blur()};
+[].forEach.call(document.querySelectorAll(".seg button"),function(b){b.onclick=function(){
+  [].forEach.call(document.querySelectorAll(".seg button"),function(x){x.setAttribute("aria-pressed",x===b)});
+  st.t=b.dataset.t;if(st.q){st.gen++;st.busy=false;load(true)}}});
+new IntersectionObserver(function(e){if(e[0].isIntersecting&&st.q)load(false)},{rootMargin:"600px"}).observe($("more"));
+var rz=0;addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(ncols()!==nc&&st.items.length)layout()},200)});
+/* preview */
+var ov=$("ov"),stage=$("stage");
+function ext(u,t){var m=String(u).match(/\.(jpe?g|png|gif|webp|mp4|m3u8|cmfv)(?:\?|$)/i);return t==="video"?"mp4":m?m[1].toLowerCase():"jpg"}
+function setMedia(it,url,type,poster){
+  stage.innerHTML="";var el;
+  if(type==="video"){el=document.createElement("video");el.controls=true;el.autoplay=true;el.loop=true;el.muted=true;el.playsInline=true;if(poster)el.poster=poster;el.referrerPolicy="no-referrer";el.src=url}
+  else{el=document.createElement("img");el.referrerPolicy="no-referrer";el.src=url}
+  stage.appendChild(el);
+  $("dl").href="/api/pindl?u="+encodeURIComponent(url)+"&n="+encodeURIComponent("pinterest-"+(it.id||"media")+"."+ext(url,type));
+  $("dl").removeAttribute("target")}
+function show(i){
+  var it=st.items[i];if(!it)return;st.cur=i;ov.classList.add("on");document.documentElement.style.overflow="hidden";
+  $("cap").innerHTML=(it.title?"<b>"+esc(it.title)+"</b><br>":"")+(it.pinner?"oleh @"+esc(it.pinner):"");
+  $("op").href=it.url||"https://www.pinterest.com";$("op").style.display=it.url?"":"none";
+  $("pv").style.display=i>0?"":"none";$("nx").style.display=i<st.items.length-1?"":"none";
+  setMedia(it,it.image||it.thumb,"image");
+  if(it.type==="video"&&it.id){
+    stage.innerHTML='<p style="color:#fff;padding:2rem">Memuat video...</p>';$("dl").removeAttribute("href");
+    fetch("/api/pinmedia?id="+it.id).then(function(r){return r.json()}).then(function(d){
+      if(st.cur!==i)return;var v=d.status==="ok"&&d.items&&d.items[0];
+      if(v)setMedia(it,v.url,v.type==="video"?"video":"image",v.poster||it.thumb);
+      else{setMedia(it,it.image||it.thumb,"image");$("cap").insertAdjacentHTML("beforeend","<br>Video tidak bisa dimuat, ini gambar sampulnya.")}
+    }).catch(function(){if(st.cur===i)setMedia(it,it.image||it.thumb,"image")})}
+  if(i>=st.items.length-4)load(false)}
+function hide(){ov.classList.remove("on");stage.innerHTML="";document.documentElement.style.overflow="";st.cur=-1}
+$("cl").onclick=hide;$("pv").onclick=function(){show(st.cur-1)};$("nx").onclick=function(){show(st.cur+1)};
+ov.onclick=function(e){if(e.target===ov)hide()};
+addEventListener("keydown",function(e){if(!ov.classList.contains("on"))return;if(e.key==="Escape")hide();if(e.key==="ArrowLeft")show(st.cur-1);if(e.key==="ArrowRight")show(st.cur+1)});
+})();
+</script>
+<script src="/assets/lenis-1.3.27.min.js"></script>
+<script src="/site.js"></script>
+</body>
+</html>
