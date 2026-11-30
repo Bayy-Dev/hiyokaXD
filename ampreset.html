@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hiyoka | AM Preset Finder</title>
+<meta name="description" content="Cari link preset Alight Motion (5MB dan XML) dari caption dan komentar TikTok.">
+<meta name="theme-color" content="#fef9d4">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-round-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-round-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="hiyoka">
+<meta property="og:description" content="Cari link preset Alight Motion (5MB dan XML) dari caption dan komentar TikTok.">
+<meta property="og:image" content="/assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.hero>div{width:100%}
+.hero .lead{max-width:34rem;margin-inline:auto}
+.sf{display:flex;gap:.6rem;max-width:36rem;margin:0 auto}
+.sf input{flex:1;min-width:0;padding:.75rem 1rem;border:var(--bd);border-radius:999px;background:var(--paper);color:var(--ink);font:500 1rem var(--body);box-shadow:var(--sh)}
+.sf input:focus{outline:none;box-shadow:4px 4px 0 var(--blue)}
+#res{max-width:36rem;margin:1.4rem auto 0;text-align:left;display:flex;flex-direction:column;gap:.8rem}
+.rc{display:flex;flex-direction:column;gap:.6rem;padding:1rem;border:var(--bd);border-radius:20px;background:var(--paper);box-shadow:var(--sh)}
+.rc .top{display:flex;gap:.8rem;align-items:flex-start}
+.rc .top img{width:4.5rem;height:6rem;object-fit:cover;border:2px solid var(--ink);border-radius:12px;flex:none}
+.rc .top p{font-size:.92rem;line-height:1.4;overflow-wrap:anywhere}
+.rc h3{font-size:1.05rem}
+.lk{display:flex;flex-direction:column;gap:.4rem;padding:.6rem .7rem;border:2px solid var(--ink);border-radius:14px;background:var(--cream)}
+.lk small{font:700 .78rem var(--display)}
+.lk a{font-size:.85rem;overflow-wrap:anywhere;color:var(--blue)}
+.lk .act{display:flex;gap:.5rem}
+.lk .btn{padding:.3rem .9rem;font-size:.85rem}
+#msg{text-align:center;margin-top:1rem;font-weight:700}
+#more{display:none;margin:1rem auto 0}
+</style>
+</head>
+<body class="nofoot">
+<div class="bgfx" aria-hidden="true"><i class="o1" data-p="-.2"></i><i class="o2" data-p=".14"></i><i class="o3" data-p="-.3"></i><i class="o4" data-p=".18"></i></div>
+
+<header><div class="wrap">
+  <nav aria-label="Menu utama">
+    <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+    <ul><li><a href="/#tools">Tools</a></li><li><a href="/download">Downloader</a></li><li><a href="/#faq">Tanya jawab</a></li></ul>
+    <a class="btn blue" href="#cari">Cari</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="wrap hero" id="cari">
+    <div>
+      <h1>AM <em>Preset Finder</em>.</h1>
+      <p class="lead">Tempel link TikTok edit Alight Motion, kami carikan link preset 5MB dan XML dari caption, komentar, dan balasan.</p>
+      <form class="sf" id="sf"><input id="q" type="url" placeholder="https://vt.tiktok.com/xxxxx" autocomplete="off" aria-label="Link TikTok"><button class="btn blue" type="submit">Cari</button></form>
+      <div id="res"></div>
+      <p id="msg" role="status"></p>
+      <button class="btn ghost" id="more" type="button">Lanjut cari</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},res=$("res"),msg=$("msg"),more=$("more"),sf=$("sf");
+var S=null,gen=0,busy=false,MAXR=8;
+function esc(s){var d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
+function safe(u){return /^https:\/\/(alightcreative\.com|drive\.google\.com)\//.test(u)?u:"#"}
+function links(title,arr){
+  if(!arr.length)return"";
+  return"<h3>"+title+"</h3>"+arr.map(function(l){
+    var u=safe(l.url);
+    return'<div class="lk">'+(l.label&&!/^(5\s?mb|xml)$/i.test(l.label)?"<small>"+esc(l.label)+"</small>":"")+'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(l.url)+'</a><div class="act"><button class="btn blue" type="button" data-c="'+esc(u)+'">Salin</button><a class="btn ghost" href="'+esc(u)+'" target="_blank" rel="noopener">Buka</a></div></div>'}).join("")}
+function render(){
+  var h='<div class="rc"><div class="top">'+(S.cover?'<img referrerpolicy="no-referrer" alt="" src="'+esc(S.cover)+'">':"")+'<p>'+(S.author?"<b>@"+esc(S.author)+"</b><br>":"")+esc(S.title||"")+"</p></div>"+links("5MB (Alight Motion)",S.five)+links("XML",S.xml)+"</div>";
+  res.innerHTML=h}
+res.onclick=function(e){var b=e.target.closest("[data-c]");if(!b)return;var u=b.dataset.c;
+  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent="Tersalin"},function(){window.prompt("Salin link:",u)});
+  setTimeout(function(){b.textContent="Salin"},1500)};
+function run(first){
+  if(busy)return;busy=true;more.style.display="none";var g=gen,rounds=0;
+  (function step(){
+    if(g!==gen){busy=false;return}
+    var u="/api/ampreset?"+(S&&S.st?"st="+encodeURIComponent(S.st):"url="+encodeURIComponent(S.url));
+    msg.textContent=S.checked?"Mencari... sudah cek "+S.checked+" komentar"+(S.total?" dari "+S.total:"")+(S.replies?" + "+S.replies+" balasan":""):"Mencari preset di caption dan komentar...";
+    fetch(u).then(function(r){return r.json()}).then(function(d){
+      if(g!==gen)return;
+      if(d.status!=="ok"){msg.textContent=d.message||"Gagal mencari. Coba lagi.";busy=false;return}
+      if(d.title!==undefined){S.title=d.title;S.cover=d.cover;S.author=d.author}
+      S.five=d.five;S.xml=d.xml;S.checked+=d.checked;S.replies+=d.replies;if(d.total!=null)S.total=d.total;S.st=d.st;
+      if(S.five.length||S.xml.length){render();msg.textContent="";busy=false;return}
+      if(d.done){
+        res.innerHTML="";
+        msg.textContent=d.commentErr?"Komentar gagal diambil: "+d.commentErr:"Preset tidak ditemukan. Sudah cek caption + "+S.checked+" komentar + "+S.replies+" balasan. Kemungkinan link ada di bio / linktree.";
+        busy=false;return}
+      if(++rounds>=MAXR){msg.textContent="Belum ketemu (cek "+S.checked+" komentar). Klik Lanjut cari untuk meneruskan.";more.style.display="block";busy=false;return}
+      step()
+    }).catch(function(){if(g===gen){msg.textContent="Gagal terhubung. Coba lagi.";busy=false}})
+  })()}
+sf.onsubmit=function(e){e.preventDefault();var v=$("q").value.trim();if(!v)return;gen++;busy=false;res.innerHTML="";S={url:v,st:null,checked:0,replies:0,total:null,five:[],xml:[]};run(true);$("q").blur()};
+more.onclick=function(){if(S)run(false)};
+})();
+</script>
+<script src="/assets/lenis-1.3.27.min.js"></script>
+<script src="/site.js"></script>
+</body>
+</html>
