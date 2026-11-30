@@ -159,7 +159,7 @@ document.addEventListener("click",function(e){
   var a=e.target.closest&&e.target.closest("a[href]");
   if(!a||a.target||a.hasAttribute("download"))return;
   var u=new URL(a.href,location.href);
-  if(u.origin!==location.origin||(u.pathname===location.pathname&&u.search===location.search))return;
+  if(u.origin!==location.origin||(u.pathname===location.pathname&&u.search===location.search)||u.pathname.indexOf("/api/")===0)return;
   e.preventDefault();
   if(a.classList.contains("fi")&&fnavLeave){
     fnavLeave(function(){
