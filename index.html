@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hiyoka | Unduh video, musik, dan foto dari satu tempat</title>
+<meta name="description" content="Tempel link, pilih format, lalu unduh. Hiyoka mendukung TikTok, YouTube, Instagram, Spotify, dan puluhan platform lain.">
+<meta name="theme-color" content="#126ee8">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:title" content="hiyoka">
+<meta property="og:description" content="Unduh video, musik, dan foto dari satu tempat.">
+<meta property="og:image" content="/assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#001052; --blue:#126ee8; --royal:#012ca2; --sky:#8bd0f1; --mist:#e3f4ff;
+  --gold:#ffd45c; --cream:#fef9d4; --paper:#fdfaf8;
+  --line:3px solid var(--ink); --sh:6px 6px 0 var(--ink);
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{font:400 1.0625rem/1.6 var(--body);color:var(--ink);background:var(--mist);
+  background-image:radial-gradient(rgba(18,110,232,.22) 1.6px,transparent 1.8px);background-size:22px 22px;overflow-x:hidden}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 6px var(--ink)}
+.wrap{width:min(1120px,92%);margin-inline:auto}
+.spark{width:1em;height:1em;fill:currentColor;display:inline-block}
+
+/* tombol */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:800 1rem var(--display);
+  padding:.8rem 1.5rem;border:var(--line);border-radius:999px;background:var(--gold);color:var(--ink);
+  box-shadow:4px 4px 0 var(--ink);text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn.blue{background:var(--blue);color:#fff}
+
+/* nav */
+header{position:sticky;top:12px;z-index:20;padding-top:12px}
+nav{display:flex;align-items:center;gap:1rem;background:var(--paper);border:var(--line);border-radius:999px;
+  padding:.5rem .6rem .5rem .6rem;box-shadow:var(--sh)}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font:800 1.55rem var(--display);letter-spacing:-.03em}
+.brand img{width:44px;height:44px;border-radius:14px;border:2px solid var(--ink)}
+nav ul{display:flex;gap:.25rem;list-style:none;margin:0 auto;padding:0}
+nav ul a{display:block;padding:.45rem .95rem;border-radius:999px;font-weight:700;text-decoration:none}
+nav ul a:hover{background:var(--cream)}
+nav .btn{padding:.55rem 1.2rem}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:3rem;align-items:center;padding:4.5rem 0 6.5rem}
+.hero h1{font-size:clamp(2.6rem,6vw,4.8rem)}
+.hero p.lead{font-size:1.2rem;max-width:34rem;margin:1.2rem 0 2rem}
+.grab{display:flex;gap:.5rem;background:var(--paper);border:var(--line);border-radius:999px;padding:.5rem;box-shadow:var(--sh);max-width:36rem}
+.grab input{flex:1;min-width:0;border:0;background:none;font:500 1rem var(--body);color:var(--ink);padding:0 1rem}
+.grab input::placeholder{color:#4a5a99}
+.grab input:focus-visible{outline:0;box-shadow:none}
+.grab:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.note{display:inline-block;margin-top:1.2rem;background:var(--gold);border:var(--line);border-radius:999px;
+  padding:.3rem 1rem;font-weight:700;transform:rotate(-1.5deg);min-height:2.1rem}
+
+.badge{position:relative;display:grid;place-items:center;aspect-ratio:1;max-width:440px;margin-inline:auto}
+.badge img{position:relative;z-index:2;width:76%;border:4px solid var(--ink);border-radius:20%;box-shadow:10px 10px 0 var(--ink);transform:rotate(-4deg)}
+.orbit{position:absolute;inset:0;z-index:1;animation:spin 40s linear infinite}
+.orbit circle{fill:none;stroke:var(--blue);stroke-width:4;stroke-dasharray:2 16;stroke-linecap:round}
+.badge .s{position:absolute;z-index:3;color:var(--gold);filter:drop-shadow(2px 2px 0 var(--ink))}
+.badge .s1{font-size:3rem;top:2%;left:8%}.badge .s2{font-size:2rem;bottom:6%;right:2%;color:#fff}.badge .s3{font-size:1.5rem;top:30%;right:0;color:var(--sky)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* gelombang */
+.wave{display:block;width:100%;height:46px}
+.wave path{vector-effect:non-scaling-stroke}
+.flip{transform:scaleY(-1)}
+
+/* platform */
+.platforms{background:var(--blue);background-image:radial-gradient(rgba(255,255,255,.2) 1.6px,transparent 1.8px);background-size:22px 22px;padding:2.5rem 0 3rem;color:#fff}
+.platforms h2{font-size:clamp(2rem,4.4vw,3.2rem);max-width:30rem}
+.platforms p{max-width:32rem;margin:.8rem 0 2rem;color:#e6f1ff}
+.chips{display:flex;flex-wrap:wrap;gap:.7rem}
+.chip{padding:.4rem 1.1rem;border:var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:700 1rem var(--display);box-shadow:3px 3px 0 var(--ink)}
+.chip:nth-child(4n+1){background:var(--cream);transform:rotate(-1.5deg)}
+.chip:nth-child(4n+2){background:var(--gold);transform:rotate(1deg)}
+.chip:nth-child(4n+3){background:var(--sky);transform:rotate(-.5deg)}
+.chip:nth-child(4n){transform:rotate(1.8deg)}
+
+/* cara pakai */
+.how{padding:5rem 0 4rem}
+.how h2,.faq h2{font-size:clamp(2rem,4.4vw,3.2rem);margin-bottom:2.5rem}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;list-style:none;padding:0}
+.step{background:var(--paper);border:var(--line);box-shadow:var(--sh);padding:1.8rem 1.6rem 1.8rem}
+.step:nth-child(1){border-radius:44px 44px 44px 10px}
+.step:nth-child(2){border-radius:44px 10px 44px 44px;background:var(--cream);transform:translateY(1.2rem)}
+.step:nth-child(3){border-radius:10px 44px 44px 44px}
+.step b{display:grid;place-items:center;width:3.2rem;height:3.2rem;border:var(--line);border-radius:50%;background:var(--blue);color:#fff;font:800 1.5rem var(--display);margin-bottom:1rem}
+.step h3{font-size:1.5rem;margin-bottom:.4rem}
+
+/* faq */
+.faq{padding:3rem 0 6rem}
+.faq .list{display:grid;gap:1rem;max-width:46rem}
+details{background:var(--paper);border:var(--line);border-radius:30px;box-shadow:4px 4px 0 var(--ink);padding:1rem 1.5rem}
+details[open]{background:var(--cream)}
+summary{cursor:pointer;font:800 1.15rem var(--display);list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";display:grid;place-items:center;flex:none;width:2rem;height:2rem;border:var(--line);border-radius:50%;background:var(--gold);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"\2212"}
+details p{margin-top:.7rem;max-width:60ch}
+
+footer{background:var(--ink);color:var(--cream);border-top:var(--line);border-radius:56px 56px 0 0;padding:2.5rem 0}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
+footer .brand{color:#fff}
+footer .brand img{border-color:var(--cream)}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;padding-top:3rem;gap:2.5rem}
+  .badge{max-width:320px;order:-1}
+  .steps{grid-template-columns:1fr}.step:nth-child(2){transform:none}
+}
+@media(max-width:640px){nav ul{display:none}nav .btn{margin-left:auto}.grab{flex-direction:column;border-radius:34px}.grab input{padding:.7rem 1rem}}
+@media(prefers-reduced-motion:reduce){.orbit{animation:none}html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sp" viewBox="0 0 24 24"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12C7 11 11 7 12 0z"/></symbol></svg>
+
+<header>
+  <div class="wrap">
+    <nav aria-label="Menu utama">
+      <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+      <ul>
+        <li><a href="#platform">Platform</a></li>
+        <li><a href="#cara-pakai">Cara pakai</a></li>
+        <li><a href="#tanya-jawab">Tanya jawab</a></li>
+      </ul>
+      <a class="btn blue" href="#unduh">Coba sekarang</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero" id="unduh">
+    <div>
+      <h1>Unduh video, musik, dan foto dari satu tempat.</h1>
+      <p class="lead">Tempel link dari platform favoritmu, pilih format, lalu simpan. Tanpa install aplikasi.</p>
+      <form class="grab" id="grab" autocomplete="off">
+        <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" aria-label="Link media">
+        <button class="btn" type="submit">Unduh</button>
+      </form>
+      <span class="note" id="msg" role="status">Segera hadir, mesin unduhnya masih dikerjakan.</span>
+    </div>
+    <div class="badge">
+      <svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/></svg>
+      <img src="/assets/logo.webp" alt="Logo hiyoka: karakter berambut pirang dengan tabung percobaan biru" width="640" height="640">
+      <svg class="spark s s1" aria-hidden="true"><use href="#sp"/></svg>
+      <svg class="spark s s2" aria-hidden="true"><use href="#sp"/></svg>
+      <svg class="spark s s3" aria-hidden="true"><use href="#sp"/></svg>
+    </div>
+  </section>
+
+  <section class="platforms" id="platform">
+    <svg class="wave" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true" style="margin-top:-5.4rem;margin-bottom:2rem"><path d="M0 24Q90 0 180 24T360 24T540 24T720 24T900 24T1080 24T1260 24T1440 24V46H0Z" fill="#126ee8"/><path d="M0 24Q90 0 180 24T360 24T540 24T720 24T900 24T1080 24T1260 24T1440 24" fill="none" stroke="#001052" stroke-width="3"/></svg>
+    <div class="wrap">
+      <h2>Satu tempat untuk 26 platform.</h2>
+      <p>Video pendek, musik, sampai gambar. Kalau linknya dari salah satu situs ini, hiyoka mengenalinya otomatis.</p>
+      <div class="chips">
+        <span class="chip">TikTok</span><span class="chip">YouTube</span><span class="chip">Instagram</span><span class="chip">X</span>
+        <span class="chip">Facebook</span><span class="chip">Threads</span><span class="chip">Reddit</span><span class="chip">Bluesky</span>
+        <span class="chip">Spotify</span><span class="chip">SoundCloud</span><span class="chip">Apple Music</span><span class="chip">Pinterest</span>
+        <span class="chip">PineDrama</span><span class="chip">Douyin</span><span class="chip">Kuaishou</span><span class="chip">SnackVideo</span>
+        <span class="chip">RedNote</span><span class="chip">CapCut</span><span class="chip">Snapchat</span><span class="chip">Twitch</span>
+        <span class="chip">Bilibili</span><span class="chip">Dailymotion</span><span class="chip">Lahelu</span><span class="chip">DeviantArt</span>
+        <span class="chip">Pixiv</span><span class="chip">MangaDex</span><span class="chip">Imgur</span>
+      </div>
+    </div>
+  </section>
+  <svg class="wave flip" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true" style="margin-top:-1px"><path d="M0 24Q90 0 180 24T360 24T540 24T720 24T900 24T1080 24T1260 24T1440 24V46H0Z" fill="#126ee8"/><path d="M0 24Q90 0 180 24T360 24T540 24T720 24T900 24T1080 24T1260 24T1440 24" fill="none" stroke="#001052" stroke-width="3"/></svg>
+
+  <section class="wrap how" id="cara-pakai">
+    <h2>Tiga langkah, selesai.</h2>
+    <ol class="steps">
+      <li class="step"><b>1</b><h3>Salin link</h3><p>Buka video, lagu, atau foto yang kamu mau, lalu salin linknya dari tombol bagikan.</p></li>
+      <li class="step"><b>2</b><h3>Tempel di hiyoka</h3><p>Hiyoka mengenali platformnya dan menampilkan format yang tersedia, misalnya video atau MP3.</p></li>
+      <li class="step"><b>3</b><h3>Pilih dan simpan</h3><p>Pilih kualitas yang kamu mau, tekan Unduh, dan file langsung tersimpan di perangkatmu.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap faq" id="tanya-jawab">
+    <h2>Tanya jawab</h2>
+    <div class="list">
+      <details><summary>Platform apa saja yang didukung?</summary><p>TikTok, YouTube, Instagram, X, Facebook, Spotify, Pinterest, dan 19 platform lainnya. Daftar lengkapnya ada di bagian Platform.</p></details>
+      <details><summary>Perlu install aplikasi?</summary><p>Tidak. Hiyoka jalan di browser, di HP maupun komputer.</p></details>
+      <details><summary>Kenapa tombol Unduh belum bisa dipakai?</summary><p>Tampilan webnya sudah jadi, sedangkan mesin pengunduhnya masih dalam pengerjaan. Begitu siap, kolom di atas langsung aktif.</p></details>
+      <details><summary>Boleh unduh konten siapa saja?</summary><p>Pakai untuk konten milikmu atau konten yang kreatornya mengizinkan. Hak cipta tetap milik pembuatnya.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/logo-160.png" alt="" width="44" height="44">hiyoka</a>
+    <p>&copy; 2026 hiyoka. Dibuat untuk pemakaian pribadi.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var form=document.getElementById("grab"),url=document.getElementById("url"),msg=document.getElementById("msg");
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    msg.textContent=url.value.trim()
+      ?"Link diterima, tapi mesin unduhnya belum aktif."
+      :"Tempel linknya dulu ya.";
+  });
+})();
+</script>
+</body>
+</html>
