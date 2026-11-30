@@ -100,6 +100,11 @@ nav .btn{padding:.55rem 1.2rem}
 .step b{display:grid;place-items:center;width:3.2rem;height:3.2rem;border:var(--line);border-radius:50%;background:var(--blue);color:#fff;font:800 1.5rem var(--display);margin-bottom:1rem}
 .step h3{font-size:1.5rem;margin-bottom:.4rem}
 
+.fld{flex:1;display:flex;align-items:center;gap:.4rem;min-width:0}
+.pb{display:inline-flex;align-items:center;gap:.35rem;flex:none;font:800 .95rem var(--display);padding:.45rem .95rem;border:2px solid var(--ink);border-radius:999px;background:var(--cream);color:var(--ink);cursor:pointer}
+.pb:hover{background:var(--sky)}
+.pb svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
 /* hasil */
 .result{padding:0 0 6.5rem;scroll-margin-top:96px}
 .rcard{display:grid;grid-template-columns:240px 1fr;gap:1.8rem;background:var(--paper);border:var(--line);border-radius:44px;box-shadow:var(--sh);padding:1.6rem}
@@ -170,7 +175,10 @@ footer .brand img{border-color:var(--cream)}
       <h1>Unduh video, musik, dan foto dari satu tempat.</h1>
       <p class="lead">Tempel link dari platform favoritmu, pilih format, lalu simpan. Tanpa install aplikasi.</p>
       <form class="grab" id="grab" autocomplete="off">
-        <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" aria-label="Link media">
+        <div class="fld">
+          <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" aria-label="Link media">
+          <button class="pb" id="pb" type="button"></button>
+        </div>
         <button class="btn" id="go" type="submit">Cek link</button>
       </form>
       <span class="note" id="msg" role="status">Tempel link, lalu tekan Cek link.</span>
@@ -236,6 +244,25 @@ footer .brand img{border-color:var(--cream)}
   var $=function(i){return document.getElementById(i)},form=$("grab"),url=$("url"),msg=$("msg"),box=$("hasil"),go=$("go");
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
   function say(t){msg.textContent=t}
+  var pb=$("pb"),HINT="Tempel link, lalu tekan Cek link.",
+      ICON_PASTE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="3"/><path d="M9 4h6v3H9z"/></svg>',
+      ICON_CLEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function sync(){
+    var has=url.value.length>0;
+    pb.innerHTML=(has?ICON_CLEAR:ICON_PASTE)+(has?"Hapus":"Tempel");
+    pb.setAttribute("aria-label",has?"Hapus isi kolom":"Tempel dari clipboard");
+  }
+  pb.addEventListener("click",function(){
+    if(url.value){url.value="";sync();url.focus();say(HINT);return}
+    if(!navigator.clipboard||!navigator.clipboard.readText){say("Browser ini tidak bisa baca clipboard. Tempel manual dengan Ctrl+V.");url.focus();return}
+    navigator.clipboard.readText().then(function(t){
+      t=(t||"").trim();
+      if(!t){say("Clipboard kosong. Salin linknya dulu.");return}
+      url.value=t;sync();url.focus();
+    }).catch(function(){say("Akses clipboard ditolak. Tempel manual dengan Ctrl+V.");url.focus()});
+  });
+  url.addEventListener("input",sync);
+  sync();
   var STAT=[["views","tayangan"],["likes","suka"],["comments","komentar"],["shares","bagikan"]];
   function show(d){
     box.textContent="";
