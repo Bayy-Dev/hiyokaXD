@@ -40,6 +40,10 @@
 .act .btn{flex:1 1 9rem;text-align:center}
 #msg{text-align:center;margin-top:1rem;font-weight:700}
 #inf{font-size:.88rem;line-height:1.5;text-align:center}
+.btn.dl.go{pointer-events:none}
+.btn.dl.go::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.5rem;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;vertical-align:-.15em;animation:dlspin .7s linear infinite}
+@keyframes dlspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.btn.dl.go::before{animation:none}}
 </style>
 </head>
 <body class="nofoot">
@@ -69,7 +73,7 @@
       <div id="out">
         <div class="pv"><img id="pv" alt="Preview hasil"></div>
         <p id="inf"></p>
-        <div class="act"><a class="btn blue" id="dx" href="#">Unduh XML</a><a class="btn ghost" id="ds" href="#">Unduh SVG</a></div>
+        <div class="act"><a class="btn blue dl" id="dx" href="#">Unduh XML</a><a class="btn ghost dl" id="ds" href="#">Unduh SVG</a></div>
       </div>
     </div>
   </section>
@@ -122,6 +126,10 @@ $("f").onchange=function(){
     im.onload=function(){URL.revokeObjectURL(u);S.svg=null;S.img=im;run()};
     im.onerror=function(){msg.textContent="Gambar tidak bisa dibaca."};im.src=u;
   }};
+["dx","ds"].forEach(function(i){var b=$(i),t=b.textContent;b.addEventListener("click",function(){
+  if(b.classList.contains("go")||!b.getAttribute("download"))return;
+  b.classList.add("go");b.textContent="Mengunduh...";
+  setTimeout(function(){b.classList.remove("go");b.textContent=t},1600)})});
 $("c").oninput=function(){$("vc").textContent=this.value;later()};
 $("d").oninput=function(){$("vd").textContent=this.value;later()};
 ["z","a","b"].forEach(function(i){$(i).onchange=later});
