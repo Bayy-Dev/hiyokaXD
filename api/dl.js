@@ -2,6 +2,7 @@ import net from "node:net";
 import { Readable } from "node:stream";
 import { scrape } from "../lib/omdown.js";
 import { open } from "../lib/token.js";
+import { bump } from "../lib/stats.js";
 
 // Wajib untuk file > 4,5 MB: tanpa streaming, Vercel membatasi body respons function.
 export const config = { supportsResponseStreaming: true };
@@ -32,6 +33,7 @@ const get = (u, base, extra) => fetch(u, { headers: { ...base, ...extra }, signa
 export default async function handler(req, res) {
   const t = open(req.query?.t);
   if (!t) return res.status(410).send("Link unduhan sudah kedaluwarsa. Cek ulang linknya di hiyoka.");
+  if (!req.headers.range || /^bytes=0-/.test(req.headers.range)) await bump("requests");
   const range = req.headers.range;
   let up = null, why = "";
 
