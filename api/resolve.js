@@ -15,6 +15,9 @@ const MESSAGES = {
   ACCESS_DENIED: "Sumber menolak permintaan. Coba lagi nanti.",
   CONTENT_UNAVAILABLE: "Konten ini privat atau sudah dihapus.",
   TIMEOUT: "Sumber terlalu lama merespons. Coba lagi.",
+  ACTION_FAILED: "Server sumber gagal memproses link ini. Coba lagi sebentar lagi.",
+  PLACEHOLDER_CONTENT: "Sumber mengembalikan data kosong untuk link ini. Coba lagi nanti.",
+  INVALID_CONTENT: "Data dari sumber tidak valid untuk link ini. Coba lagi nanti.",
 };
 
 export default async function handler(req, res) {
@@ -26,7 +29,7 @@ export default async function handler(req, res) {
   const r = await scrape(typeof input === "string" ? input : "");
   if (r.status === "error") {
     const bad = r.error.code === "INVALID_URL" || r.error.code === "UNSUPPORTED_PLATFORM";
-    return res.status(bad ? 400 : 502).json({ status: "error", code: r.error.code, message: MESSAGES[r.error.code] || "Gagal memproses link. Coba lagi." });
+    return res.status(bad ? 400 : 502).json({ status: "error", code: r.error.code, message: MESSAGES[r.error.code] || "Gagal memproses link. Coba lagi.", detail: String(r.error.message || "").slice(0, 300) });
   }
 
   const cookie = [...r.session.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
