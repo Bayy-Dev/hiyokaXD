@@ -1,6 +1,5 @@
 import net from "node:net";
 import { Readable } from "node:stream";
-import { scrape } from "../lib/omdown.js";
 import { open } from "../lib/token.js";
 
 // Wajib untuk file > 4,5 MB: tanpa streaming, Vercel membatasi body respons function.
@@ -9,22 +8,9 @@ export const config = { supportsResponseStreaming: true };
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const LANG = "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7";
 
-// Link stream omdown terikat sesi (dan kemungkinan IP). Jadi resolve ulang di function yang sama
-// dengan yang mengunduh. Cache singkat per instance supaya request Range beruntun tidak resolve berulang.
-const cache = new Map();
-async function source(t, fresh) {
-  if (!t.page) return { url: t.url, cookie: t.cookie, referer: t.referer }; // thumbnail: URL langsung
-  let hit = cache.get(t.page);
-  if (fresh || !hit || Date.now() - hit.at > 90000) {
-    hit = { at: Date.now(), r: await scrape(t.page) };
-    for (const [k, v] of cache) if (Date.now() - v.at > 90000) cache.delete(k);
-    if (hit.r.status !== "error") cache.set(t.page, hit);
-  }
-  const r = hit.r;
-  if (r.status === "error") return { fail: `resolve ulang gagal (${r.error?.code || "ERROR"})` };
-  const f = r.formats.find((x) => x.id === t.id && x.download_url);
-  if (!f) return { fail: "format tidak ditemukan saat resolve ulang" };
-  return { url: f.download_url, cookie: [...r.session.cookies].map(([k, v]) => `${k}=${v}`).join("; "), referer: r.download.referer };
+// Token berisi URL langsung dari sumber (mediadownn); tinggal diteruskan lewat server kita.
+async function source(t) {
+  return { url: t.url, cookie: t.cookie, referer: t.referer };
 }
 
 const get = (u, base, extra) => fetch(u, { headers: { ...base, ...extra }, signal: AbortSignal.timeout(58000) }).catch(() => null);
@@ -36,7 +22,7 @@ export default async function handler(req, res) {
   let up = null, why = "";
 
   for (let attempt = 0; attempt < 2 && !(up && up.ok); attempt++) {
-    const src = await source(t, attempt > 0);
+    const src = await source(t);
     if (src.fail) { why = src.fail; continue; }
     let u;
     try { u = new URL(src.url); } catch { why = "URL sumber tidak valid"; break; }
