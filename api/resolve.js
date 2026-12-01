@@ -1,5 +1,5 @@
+import { scrape } from "../lib/omdown.js";
 import { seal } from "../lib/token.js";
-import { analyze, cleanUrl, slug, BASE as SAVEUS } from "../lib/saveus.js";
 
 // Pembatas sederhana per instance (best effort; tanpa penyimpanan bersama).
 const hits = new Map();
@@ -8,9 +8,17 @@ function limited(ip) {
   list.push(now); hits.set(ip, list);
   return list.length > 8;
 }
-const mb = (s) => (typeof s === "number" && isFinite(s) ? `${(s / 1048576).toFixed(1)} MB` : s ? String(s) : null);
-const name = (f) => String(f.displayName || f.label || f.quality || "").trim();
-const clock = (n) => { const s = Math.round(Number(n)); return isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : null; };
+const MESSAGES = {
+  INVALID_URL: "Link tidak valid. Pastikan diawali https://",
+  UNSUPPORTED_PLATFORM: "Link ini dari platform yang belum didukung.",
+  RATE_LIMITED: "Server sumber sedang sibuk. Coba lagi beberapa saat lagi.",
+  ACCESS_DENIED: "Sumber menolak permintaan. Coba lagi nanti.",
+  CONTENT_UNAVAILABLE: "Konten ini privat atau sudah dihapus.",
+  TIMEOUT: "Sumber terlalu lama merespons. Coba lagi.",
+  ACTION_FAILED: "Server sumber gagal memproses link ini. Coba lagi sebentar lagi.",
+  PLACEHOLDER_CONTENT: "Sumber mengembalikan data kosong untuk link ini. Coba lagi nanti.",
+  INVALID_CONTENT: "Data dari sumber tidak valid untuk link ini. Coba lagi nanti.",
+};
 
 export default async function handler(req, res) {
   res.setHeader("cache-control", "no-store");
@@ -18,40 +26,21 @@ export default async function handler(req, res) {
   if (limited(ip)) return res.status(429).json({ status: "error", message: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." });
 
   const input = req.method === "POST" ? req.body?.url : req.query?.url;
-  const url = cleanUrl(typeof input === "string" ? input : "");
-  if (!url) return res.status(400).json({ status: "error", code: "INVALID_URL", message: "Link tidak valid. Pastikan diawali https://" });
-
-  const a = await analyze(url);
-  if (!a.ok) {
-    const timeout = a.error === "timeout";
-    return res.status(502).json({
-      status: "error", code: timeout ? "TIMEOUT" : "SOURCE_FAILED",
-      message: timeout ? "Sumber terlalu lama merespons. Coba lagi." : "Link ini tidak bisa diproses. Pastikan link publik dan platformnya didukung.",
-      detail: String(a.error || "").slice(0, 200),
-    });
+  const r = await scrape(typeof input === "string" ? input : "");
+  if (r.status === "error") {
+    const bad = r.error.code === "INVALID_URL" || r.error.code === "UNSUPPORTED_PLATFORM";
+    return res.status(bad ? 400 : 502).json({ status: "error", code: r.error.code, message: MESSAGES[r.error.code] || "Gagal memproses link. Coba lagi.", detail: String(r.error.message || "").slice(0, 300) });
   }
 
-  const m = a.media, base = slug(m.title);
-  const common = { saveus: 1, url: m.url || url, videoId: m.videoId || null, _key: m._key || null };
-  const build = (list, type, kind, prefix) => (Array.isArray(list) ? list : []).slice(0, 12).map((f, i) => ({
-    id: `${type}-${f.formatId || i}`, label: `${prefix} ${name(f)}`.trim(), kind, quality: mb(f.size), ext: type === "audio" ? "mp3" : type === "video" ? "mp4" : null, preview: false,
-    t: seal({ ...common, type, bitrate: f.bitrate || 192, ...(f.formatId ? { formatId: f.formatId } : {}), ...(f.quality ? { quality: f.quality } : {}),
-      filename: `hiyokaxd_${base}_${slug(name(f))}` }, 3600),
+  const cookie = [...r.session.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
+  const mk = (url, filename, inline) => (url ? seal({ url, cookie, filename, inline: !!inline, referer: r.download.referer }) : null);
+  const formats = r.formats.filter((f) => !f.is_archive && f.download_url).slice(0, 40).map((f) => ({
+    id: f.id, label: f.label, kind: f.kind, quality: f.quality, ext: f.ext, preview: f.is_preview, t: seal({ page: r.url, id: f.id, filename: (f.filename || "").replace(/^omdown\.site_/i, "hiyokaxd_") }, 3600),
   }));
-  const formats = [
-    ...build(m.videoFormats, "video", "video", "Video"),
-    ...build(m.audioFormats, "audio", "audio", "Audio"),
-    ...build(m.slideFormats, "slide", "slide", "Slide"),
-  ];
-  const au = m.author;
-  const direct = (u) => seal({ url: u, filename: "thumbnail", inline: true, referer: /saveus\.biz\.id$/i.test(new URL(u).hostname) ? `${SAVEUS}/` : "" }, 3600);
-  let thumb = null;
-  try { thumb = typeof m.thumbnail === "string" && /^https:/i.test(m.thumbnail) ? direct(m.thumbnail) : null; } catch {}
-
   res.status(200).json({
-    status: "success", platform: m.platform || "Media", category: null, title: m.title || null,
-    author: au && typeof au === "object" ? (au.name || au.nickname || au.username || null) : (au ? String(au) : null),
-    duration: m.durationFormatted || clock(m.duration), stats: null, thumbnail: thumb, formats,
+    status: r.status, platform: r.platform_name, category: r.platform_category,
+    title: r.content.title, author: r.author.name, duration: r.content.duration_label,
+    stats: r.statistics.formatted, thumbnail: mk(r.thumbnail.url, "thumbnail", true), formats,
     warning: formats.length ? null : "Tidak ada format yang bisa diunduh dari link ini.",
   });
 }

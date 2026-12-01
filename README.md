@@ -27,8 +27,8 @@ git push -u origin main
 Taruh endpoint di folder `api/` (misalnya `api/resolve.js`) dan Vercel akan menjalankannya sebagai serverless function.
 
 ## Mesin unduh
-- `lib/saveus.js`: klien layanan saveus.biz.id (analisis, job, file). Kalau layanannya berubah, ulik file ini.
+- `lib/omdown.js`: scraper omdown.site (zero-dependency). Kalau omdown berubah, ulik file ini.
 - `api/resolve.js`: terima link, kembalikan info media dan daftar format (tiap format punya token terenkripsi).
-- `api/dl.js`: proxy streaming; untuk SaveUs menjalankan job di servernya lalu meneruskan file lewat server kita.
+- `api/dl.js`: proxy streaming. Link unduhan omdown butuh cookie sesi (`om_sec`), jadi file harus lewat server kita.
 - Opsional tapi disarankan: di Vercel, Settings > Environment Variables, tambah `HIYOKA_SECRET` dengan teks acak panjang (dipakai untuk mengenkripsi token). Tanpa itu, dipakai `VERCEL_PROJECT_ID`.
 - Tes lokal: `npx vercel dev`.
