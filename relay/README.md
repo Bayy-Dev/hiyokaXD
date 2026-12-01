@@ -7,66 +7,52 @@ di VPS, sehingga request ke omdown keluar dari IP VPS. Vercel hanya meneruskan r
 browser -> Vercel (/api/resolve, /api/dl) -> relay di VPS -> omdown
 ```
 
-## 1. Pasang di VPS (Node 20.6+)
+## Pasang / pindah VPS
+
+1. Di DNS (Cloudflare), buat record **A** `relay` -> IP VPS, **DNS only** (awan abu-abu).
+2. Di VPS (Ubuntu/Debian, sebagai root):
 
 ```bash
-cd /opt
 git clone https://github.com/Bayy-Dev/hiyokaXD.git hiyoka-relay
-cd hiyoka-relay && npm ci --omit=dev
-
-# rahasia: isi dua nilai acak (contoh: openssl rand -hex 24)
-cat > .env <<'ENV'
-RELAY_KEY=GANTI_DENGAN_RAHASIA_PANJANG
-HIYOKA_SECRET=GANTI_DENGAN_RAHASIA_LAIN
-PORT=8787
-ENV
-chmod 600 .env
-
-pm2 start relay/server.mjs --name hiyoka-relay --node-args="--env-file=/opt/hiyoka-relay/.env"
-pm2 save
-curl -s -H "x-relay-key: $(grep RELAY_KEY .env | cut -d= -f2)" http://127.0.0.1:8787/health   # -> {"status":"ok"}
+cd hiyoka-relay && bash relay/setup.sh
 ```
 
-Relay hanya mendengarkan di `127.0.0.1`. Buka ke luar lewat Nginx.
+Script akan bertanya:
 
-## 2. Nginx (subdomain, contoh relay.hiyoka.biz.id)
+| Pertanyaan | Keterangan |
+|---|---|
+| Domain relay | contoh `relay.hiyoka.biz.id` |
+| Relay key | ketik sendiri (min. 16 karakter) atau Enter untuk dibuat acak |
+| Port lokal | Enter = 8787 |
+| Email | untuk Let's Encrypt, boleh dikosongkan |
 
-```nginx
-server {
-  listen 80;
-  server_name relay.hiyoka.biz.id;
-  location / {
-    proxy_pass http://127.0.0.1:8787;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_buffering off;
-    proxy_read_timeout 120s;
-  }
-}
-```
+Lalu otomatis: pasang nginx/certbot/Node/pm2 yang belum ada, `npm ci`, tulis `.env` (izin 600),
+jalankan relay lewat PM2 (hidup lagi setelah reboot), buat config Nginx, minta sertifikat HTTPS,
+dan menguji relay serta koneksi ke omdown. Aman dijalankan ulang; jawaban lama jadi default.
 
-Arahkan DNS subdomain itu ke IP VPS (Cloudflare), lalu pastikan HTTPS aktif
-(certbot, atau Cloudflare proxy). Jangan kirim RELAY_KEY lewat http polos tanpa Cloudflare.
+Mode tanpa pertanyaan: `DOMAIN=relay.contoh.com RELAY_KEY=... EMAIL=... ASSUME_YES=1 bash relay/setup.sh`
 
-## 3. Aktifkan di Vercel
+## Aktifkan di Vercel
 
 Settings -> Environment Variables, lalu Redeploy:
 
 | Nama | Isi |
 |---|---|
-| `OMDOWN_RELAY` | `https://relay.hiyoka.biz.id` |
-| `RELAY_KEY` | sama persis dengan `RELAY_KEY` di VPS |
+| `OMDOWN_RELAY` | `https://<domain relay>` |
+| `RELAY_KEY` | sama persis dengan di VPS (`grep ^RELAY_KEY .env`) |
 
 Kalau `OMDOWN_RELAY` kosong, Vercel memproses sendiri seperti biasa. Untuk mematikan relay, hapus variabel itu.
 
-## Memperbarui
+## Perawatan
 
-Action ID omdown bisa basi. ID ada di `lib/omdown.js` (`ACTION_IDS`) atau lewat env `OMDOWN_ACTION_ID`
-**di VPS** (bukan di Vercel). Setelah `git pull`: `pm2 restart hiyoka-relay`.
+- Update: `cd hiyoka-relay && git pull && npm ci --omit=dev && pm2 restart hiyoka-relay`
+- Log: `pm2 logs hiyoka-relay`
+- Action ID omdown basi (`HTTP 404`): tambah `OMDOWN_ACTION_ID=<id baru>` di `.env` **VPS**, lalu `pm2 restart hiyoka-relay`.
+  ID baru bisa diambil dari DevTools omdown.site (Network -> request POST `id` -> header `Next-Action`).
 
 ## Catatan error
 
-- `RELAY_FAILED`: Vercel tidak bisa menghubungi relay (DNS, Nginx, atau relay mati). Cek `pm2 logs hiyoka-relay`.
-- `401 unauthorized` dari relay: `RELAY_KEY` di Vercel dan VPS tidak sama.
-- `ACCESS_DENIED ... 403` dari relay: IP VPS juga ditolak omdown.
+- `RELAY_FAILED` di web: Vercel tidak bisa menghubungi relay (DNS, Nginx, atau relay mati).
+- `401 unauthorized`: `RELAY_KEY` di Vercel dan VPS tidak sama.
+- `ACCESS_DENIED ... 403`: IP VPS juga ditolak omdown.
+- Firewall di panel penyedia VPS (UpCloud) harus membuka port 80 dan 443.
