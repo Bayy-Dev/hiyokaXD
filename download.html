@@ -233,7 +233,7 @@ footer p{opacity:.85}
       .then(function(d){
         if(id!==run)return;
         box.hidden=true;box.textContent="";
-        if(d.status==="error"){say((d.message||"Gagal memproses link.")+(d.code?" ["+d.code+"]":""));return}
+        if(d.status==="error"){say((d.message||"Gagal memproses link.")+(d.code?" ["+d.code+(d.detail?": "+String(d.detail).slice(0,140):"")+"]":""));return}
         if(!d.formats||!d.formats.length){say(d.warning||"Tidak ada format yang bisa diunduh.");return}
         say("Terdeteksi: "+d.platform+". Pilih format lalu tekan Unduh.");
         show(d);box.hidden=false;if(window.lenis)window.lenis.scrollTo(box,{offset:-96});else box.scrollIntoView({block:"start"});
