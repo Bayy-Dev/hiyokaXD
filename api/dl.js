@@ -31,7 +31,12 @@ const get = (u, base, extra) => fetch(u, { headers: { ...base, ...extra }, signa
 
 export default async function handler(req, res) {
   const relay = process.env.OMDOWN_RELAY;
-  if (relay) { // unduhan juga harus lewat VPS: link stream omdown terikat IP/sesi
+  // Hanya unduhan omdown yang lewat VPS (link stream-nya terikat IP/sesi). Token tool lain (HD, dll.)
+  // tetap diproses di sini. Token buatan relay tidak bisa dibuka di sini (kunci beda), jadi ikut diteruskan.
+  const mine = relay ? open(req.query?.t) : null;
+  const hostOf = (u) => { try { return new URL(u).hostname; } catch { return ""; } };
+  const viaRelay = relay && (!mine || mine.page || /(^|\.)omdown\.site$/i.test(hostOf(mine.url)));
+  if (viaRelay) {
     const qs = new URLSearchParams();
     if (req.query?.t) qs.set("t", String(req.query.t));
     if (req.query?.inline) qs.set("inline", String(req.query.inline));
