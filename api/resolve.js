@@ -26,6 +26,18 @@ export default async function handler(req, res) {
   if (limited(ip)) return res.status(429).json({ status: "error", message: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." });
 
   const input = req.method === "POST" ? req.body?.url : req.query?.url;
+  const relay = process.env.OMDOWN_RELAY;
+  if (relay) { // omdown menolak IP Vercel: proses dijalankan di VPS (lihat relay/README.md)
+    try {
+      const up = await fetch(`${relay.replace(/\/+$/, "")}/resolve?url=${encodeURIComponent(typeof input === "string" ? input : "")}`, {
+        headers: { "x-relay-key": process.env.RELAY_KEY || "", "x-forwarded-for": ip }, signal: AbortSignal.timeout(55000) });
+      const j = await up.json().catch(() => null);
+      if (!j) return res.status(502).json({ status: "error", code: "RELAY_FAILED", message: "Server perantara tidak merespons dengan benar. Coba lagi.", detail: `relay HTTP ${up.status}` });
+      return res.status(up.status).json(j);
+    } catch (e) {
+      return res.status(502).json({ status: "error", code: "RELAY_FAILED", message: "Server perantara tidak bisa dihubungi. Coba lagi.", detail: String(e?.message || e).slice(0, 200) });
+    }
+  }
   const r = await scrape(typeof input === "string" ? input : "");
   if (r.status === "error") {
     const bad = r.error.code === "INVALID_URL" || r.error.code === "UNSUPPORTED_PLATFORM";

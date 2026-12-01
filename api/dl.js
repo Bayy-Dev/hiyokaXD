@@ -30,6 +30,28 @@ async function source(t, fresh) {
 const get = (u, base, extra) => fetch(u, { headers: { ...base, ...extra }, signal: AbortSignal.timeout(58000) }).catch(() => null);
 
 export default async function handler(req, res) {
+  const relay = process.env.OMDOWN_RELAY;
+  if (relay) { // unduhan juga harus lewat VPS: link stream omdown terikat IP/sesi
+    const qs = new URLSearchParams();
+    if (req.query?.t) qs.set("t", String(req.query.t));
+    if (req.query?.inline) qs.set("inline", String(req.query.inline));
+    let up;
+    try {
+      up = await fetch(`${relay.replace(/\/+$/, "")}/dl?${qs}`, {
+        headers: { "x-relay-key": process.env.RELAY_KEY || "", ...(req.headers.range ? { range: req.headers.range } : {}) }, signal: AbortSignal.timeout(58000) });
+    } catch (e) {
+      res.setHeader("content-type", "text/plain; charset=utf-8");
+      return res.status(502).send(`Server perantara tidak bisa dihubungi. ${String(e?.message || e).slice(0, 120)}`);
+    }
+    res.status(up.status);
+    for (const h of ["content-type", "content-range", "accept-ranges", "content-disposition"]) { const v = up.headers.get(h); if (v) res.setHeader(h, v); }
+    res.setHeader("cache-control", "private, no-store");
+    if (!up.body) return res.end();
+    const rs = Readable.fromWeb(up.body);
+    res.on("close", () => rs.destroy());
+    rs.on("error", () => res.end());
+    return rs.pipe(res);
+  }
   const t = open(req.query?.t);
   if (!t) return res.status(410).send("Link unduhan sudah kedaluwarsa. Cek ulang linknya di hiyoka.");
   const range = req.headers.range;
