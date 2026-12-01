@@ -1,43 +1,42 @@
-import axios from "axios";
-import FormData from "form-data";
 import { seal } from "../lib/token.js";
+import { ready, submitPhoto, queryPhoto, submitVideo, queryVideo, findKey, pickResult } from "../lib/beautyplus.js";
 
-// Pembuat foto HD. Alurnya disamakan dengan command .remini/.hd di bot:
-// 1) upload gambar ke host sementara (Termai, cadangan Catbox)  2) GET api-faa /hdv4?image=<url>  3) kembalikan hasilnya.
-// Kunci Termai TIDAK ditulis di kode: isi lewat Environment Variable TERMAI_KEY di Vercel.
+// HD foto (HD / HD Plus) dan HD video lewat BeautyPlus. Semuanya async supaya tidak mentok batas 60 detik Vercel:
+//   POST /api/hd?mode=hd|plus   body = bytes gambar            -> { status:"queued", id }
+//   POST /api/hd?mode=video     body = JSON {"blob": "<url>"}  -> { status:"queued", id }
+//   GET  /api/hd?id=..&kind=photo|video&mode=..                -> { status:"processing" } atau { status:"ok", view, download, filename }
+// Env wajib di Vercel: BP_KEY dan BP_SECRET.
 
-const TERMAI = "https://c.termai.cc/api/upload";
-const CATBOX = "https://catbox.moe/user/api.php";
-const HD = "https://api-faa.my.id/faa/hdv4";
 const MAX_BYTES = 4.3 * 1024 * 1024; // batas body function Vercel ±4,5 MB
-const BUDGET_MS = 57000; // maxDuration function = 60 detik
+const BLOB_HOST = ".public.blob.vercel-storage.com";
 
-// Pembatas sederhana per instance (best effort). Proses HD berat, jadi lebih ketat dari resolver.
-const hits = new Map();
-function limited(ip) {
-  const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < 60000);
-  list.push(now); hits.set(ip, list);
-  return list.length > 4;
+const buckets = new Map();
+function limited(name, ip, max) {
+  const k = `${name}:${ip}`, now = Date.now(), list = (buckets.get(k) || []).filter((t) => now - t < 60000);
+  list.push(now); buckets.set(k, list);
+  if (buckets.size > 2000) for (const [key, v] of buckets) if (!v.some((t) => now - t < 60000)) buckets.delete(key);
+  return list.length > max;
 }
 
 const MESSAGES = {
   RATE_LIMITED: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
-  METHOD: "Kirim gambar dengan metode POST.",
+  METHOD: "Metode tidak didukung.",
   BAD_TYPE: "File harus berupa gambar JPG, PNG, atau WebP.",
   EMPTY: "Gambar tidak terbaca. Pilih gambar lain.",
   TOO_BIG: "Gambar terlalu besar. Pilih gambar yang lebih kecil.",
   NO_KEY: "Tool ini belum dikonfigurasi di server.",
-  UPLOAD_FAIL: "Gagal mengirim gambar ke server pemroses. Coba lagi.",
-  HD_FAIL: "Server HD gagal memproses gambar ini. Coba gambar lain atau ulangi nanti.",
-  TIMEOUT: "Proses terlalu lama. Coba lagi dengan gambar yang lebih kecil.",
+  BAD_BLOB: "Video tidak bisa diambil. Unggah ulang videonya.",
+  BAD_ID: "ID proses tidak valid.",
+  SUBMIT_FAIL: "Server HD menolak permintaan ini. Coba lagi nanti.",
+  NO_ID: "Server HD tidak memberi nomor proses. Coba lagi nanti.",
+  UNREACHABLE: "Server HD tidak bisa dihubungi. Coba lagi nanti.",
 };
 const fail = (res, status, code) => res.status(status).json({ status: "error", code, message: MESSAGES[code] });
 
-// Cek tipe dari isi file (bukan dari header yang bisa dipalsukan).
 function sniff(b) {
-  if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { mime: "image/jpeg", ext: "jpg" };
-  if (b.length > 12 && b[0] === 0x89 && b.toString("latin1", 1, 4) === "PNG") return { mime: "image/png", ext: "png" };
-  if (b.length > 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return { mime: "image/webp", ext: "webp" };
+  if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { dt: "jpg" };
+  if (b.length > 12 && b[0] === 0x89 && b.toString("latin1", 1, 4) === "PNG") return { dt: "png" };
+  if (b.length > 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return { dt: "webp" };
   return null;
 }
 
@@ -49,70 +48,10 @@ async function readBody(req) {
   return Buffer.concat(parts);
 }
 
-const snip = (d) => (typeof d === "string" ? d : JSON.stringify(d) || "").slice(0, 300);
-const isTimeout = (e) => e?.code === "TIMEOUT" || e?.code === "ECONNABORTED" || e?.code === "ETIMEDOUT" || e?.name === "TimeoutError";
-const bad = (code, msg) => Object.assign(new Error(msg), { code });
+const snip = (r) => (r?.text || "").replace(/\s+/g, " ").slice(0, 200);
 
-// Upload ke Termai: sama seperti uploadTo0x0 di bot.
-async function uploadTermai(buf, type, key, ms) {
-  const form = new FormData();
-  form.append("file", buf, { filename: `image.${type.ext}`, contentType: type.mime });
-  const r = await axios.post(`${TERMAI}?key=${encodeURIComponent(key)}`, form, {
-    headers: { ...form.getHeaders(), Accept: "application/json" },
-    timeout: ms, maxBodyLength: Infinity, maxContentLength: Infinity, validateStatus: () => true,
-  });
-  if (r.status >= 200 && r.status < 300 && r.data?.status && typeof r.data.path === "string") return r.data.path;
-  console.error(`termai gagal: HTTP ${r.status} body=${snip(r.data)}`);
-  throw bad("UPLOAD_FAIL", `termai HTTP ${r.status}`);
-}
-
-// Cadangan: Catbox (tanpa key).
-async function uploadCatbox(buf, type, ms) {
-  const form = new FormData();
-  form.append("reqtype", "fileupload");
-  form.append("fileToUpload", buf, { filename: `image.${type.ext}`, contentType: type.mime });
-  const r = await axios.post(CATBOX, form, { headers: form.getHeaders(), timeout: ms, maxBodyLength: Infinity, validateStatus: () => true });
-  const t = typeof r.data === "string" ? r.data.trim() : "";
-  if (r.status >= 200 && r.status < 300 && /^https:\/\/files\.catbox\.moe\/\S+$/i.test(t)) return t;
-  console.error(`catbox gagal: HTTP ${r.status} body=${snip(r.data)}`);
-  throw bad("UPLOAD_FAIL", `catbox HTTP ${r.status}`);
-}
-
-// Cari URL hasil; bentuk utamanya result.image_upscaled (sama seperti bot).
-function pickResult(j) {
-  const c = [j?.result?.image_upscaled, j?.result?.url, j?.result?.image, j?.result, j?.image_upscaled, j?.url, j?.data?.url, j?.data?.image_upscaled, j?.data];
-  return c.find((v) => typeof v === "string" && /^https?:\/\//i.test(v));
-}
-
-// GET /faa/hdv4?image=<url> — sama seperti hdv4() di bot.
-async function enhance(imageUrl, ms) {
-  const r = await axios.get(HD, {
-    params: { image: imageUrl }, timeout: ms, validateStatus: () => true,
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
-      Accept: "application/json, text/plain, */*",
-      "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
-    },
-  });
-  const out = pickResult(r.data);
-  if (r.status >= 200 && r.status < 300 && out) {
-    const u = new URL(out);
-    if (u.protocol !== "https:") throw bad("HD_FAIL", "hasil bukan https");
-    return u.href;
-  }
-  console.error(`hdv4 gagal: HTTP ${r.status} body=${snip(r.data)}`);
-  throw bad("HD_FAIL", `hdv4 HTTP ${r.status} ${snip(r.data).replace(/\s+/g, " ").slice(0, 50)}`);
-}
-
-export default async function handler(req, res) {
-  res.setHeader("cache-control", "no-store");
-  if (req.method !== "POST") return fail(res, 405, "METHOD");
-  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
-  if (limited(ip)) return fail(res, 429, "RATE_LIMITED");
-
-  const key = process.env.TERMAI_KEY;
-  if (!key) { console.error("hd: TERMAI_KEY belum diisi"); return fail(res, 503, "NO_KEY"); }
-
+async function sendPhoto(req, res, ip, plus) {
+  if (limited("photo", ip, 4)) return fail(res, 429, "RATE_LIMITED");
   const buf = await readBody(req);
   if (!buf) return fail(res, 413, "TOO_BIG");
   if (!buf.length) return fail(res, 400, "EMPTY");
@@ -120,36 +59,80 @@ export default async function handler(req, res) {
   const type = sniff(buf);
   if (!type) return fail(res, 415, "BAD_TYPE");
 
-  const t0 = Date.now();
-  const left = () => BUDGET_MS - (Date.now() - t0);
-  const trail = []; // jejak langkah (tanpa key/URL) buat debug sementara
-  const note = (x) => trail.push(String(x).replace(/https?:\/\/\S+/g, "[url]").replace(/[<>]/g, "").slice(0, 120));
-  try {
-    const hosts = [["termai", (ms) => uploadTermai(buf, type, key, ms)], ["catbox", (ms) => uploadCatbox(buf, type, ms)]];
-    let out, lastErr;
-    for (const [name, up] of hosts) {
-      if (left() < 20000) break; // sisa waktu tidak cukup untuk percobaan lain
-      try {
-        const hosted = await up(Math.min(15000, left() - 5000));
-        note(`${name} upload ok`);
-        out = await enhance(hosted, Math.min(45000, left() - 1000));
-        break;
-      } catch (e) { lastErr = e; note(`${name}: ${e?.message || e?.code || "error"}`); console.error("hd percobaan gagal:", e?.code || "", e?.message || e); }
-    }
-    if (!out) throw lastErr || bad("TIMEOUT", "waktu habis");
+  let r;
+  try { r = await submitPhoto(buf.toString("base64"), plus, type.dt); }
+  catch (e) { console.error("hd kirim gagal:", e?.message || e); return fail(res, 502, "UNREACHABLE"); }
+  const id = findKey(r.json, "msg_id");
+  if (!r.ok || !id) {
+    console.error(`hd kirim: HTTP ${r.status} body=${snip(r)}`);
+    return fail(res, 502, r.ok ? "NO_ID" : "SUBMIT_FAIL");
+  }
+  console.log(`hd kirim ok: mode=${plus ? "plus" : "hd"} id=${id} body=${snip(r)}`);
+  return res.status(200).json({ status: "queued", id });
+}
 
-    const m = /\.(jpe?g|png|webp)(?:$|\?)/i.exec(new URL(out).pathname + "?");
-    const name = `hiyokaxd_hd.${m ? m[1].toLowerCase().replace("jpeg", "jpg") : "jpg"}`;
-    const tok = (inline) => seal({ url: out, cookie: "", filename: name, inline, referer: "" }, 1800);
-    return res.status(200).json({
-      status: "ok",
-      view: `/api/dl?inline=1&t=${tok(true)}`,
-      download: `/api/dl?t=${tok(false)}`,
-      filename: name,
-    });
+async function sendVideo(req, res, ip) {
+  if (limited("video", ip, 3)) return fail(res, 429, "RATE_LIMITED");
+  let b = req.body;
+  if (typeof b === "string") { try { b = JSON.parse(b); } catch { b = null; } }
+  let u;
+  try { u = new URL(String(b?.blob || "")); } catch { return fail(res, 400, "BAD_BLOB"); }
+  if (u.protocol !== "https:" || !u.hostname.endsWith(BLOB_HOST) || !u.pathname.startsWith("/tourl/")) return fail(res, 400, "BAD_BLOB");
+
+  let r;
+  try { r = await submitVideo(u.href); }
+  catch (e) { console.error("hd video kirim gagal:", e?.message || e); return fail(res, 502, "UNREACHABLE"); }
+  if (!r.ok) {
+    console.error(`hd video kirim: HTTP ${r.status} body=${snip(r)}`);
+    return fail(res, 502, "SUBMIT_FAIL");
+  }
+  console.log(`hd video kirim ok: id=${r.id} body=${snip(r)}`);
+  return res.status(200).json({ status: "queued", id: r.id });
+}
+
+async function poll(req, res, ip) {
+  if (limited("poll", ip, 120)) return fail(res, 429, "RATE_LIMITED");
+  const id = String(req.query?.id || "");
+  if (!/^[\w-]{8,80}$/.test(id)) return fail(res, 400, "BAD_ID");
+  const kind = req.query?.kind === "video" ? "video" : "photo";
+  const mode = req.query?.mode === "plus" ? "plus" : "hd";
+
+  let r;
+  try { r = await (kind === "video" ? queryVideo(id) : queryPhoto(id)); }
+  catch (e) { console.error("hd cek gagal:", e?.message || e); return res.status(200).json({ status: "processing" }); }
+
+  const out = r.json ? pickResult(r.json, kind, ["vercel-storage.com"]) : null;
+  if (!out) {
+    const extra = req.query?.debug === "1" ? { debug: snip(r), http: r.status } : {};
+    return res.status(200).json({ status: "processing", ...extra });
+  }
+  console.log(`hd selesai: kind=${kind} id=${id}`);
+
+  const m = /\.(jpe?g|png|webp|mp4|mov|webm|m4v)(?:$|[?#])/i.exec(new URL(out).pathname + "?");
+  const ext = m ? m[1].toLowerCase().replace("jpeg", "jpg") : (kind === "video" ? "mp4" : "jpg");
+  const label = kind === "video" ? "video_hd" : mode === "plus" ? "hdplus" : "hd";
+  const name = `hiyokaxd_${label}.${ext}`;
+  const tok = (inline) => seal({ url: out, cookie: "", filename: name, inline, referer: "" }, 1800);
+  return res.status(200).json({
+    status: "ok",
+    view: `/api/dl?inline=1&t=${tok(true)}`,
+    download: `/api/dl?t=${tok(false)}`,
+    filename: name,
+  });
+}
+
+export default async function handler(req, res) {
+  res.setHeader("cache-control", "no-store");
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+  if (!ready()) { console.error("hd: BP_KEY / BP_SECRET belum diisi"); return fail(res, 503, "NO_KEY"); }
+  try {
+    if (req.method === "GET") return await poll(req, res, ip);
+    if (req.method !== "POST") return fail(res, 405, "METHOD");
+    const mode = String(req.query?.mode || "hd");
+    if (mode === "video") return await sendVideo(req, res, ip);
+    return await sendPhoto(req, res, ip, mode === "plus");
   } catch (e) {
-    console.error("hd gagal:", e?.code || "", e?.message || e);
-    if (isTimeout(e)) return fail(res, 504, "TIMEOUT");
-    return fail(res, 502, e?.code === "UPLOAD_FAIL" ? "UPLOAD_FAIL" : "HD_FAIL");
+    console.error("hd gagal:", e?.message || e);
+    return fail(res, 502, "SUBMIT_FAIL");
   }
 }
